@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-19T12:15:53.527Z",
+  "generatedAt": "2026-12-01T21:24:25.112Z",
   "title": "Sistema de diseño: perfil público profesional",
   "extensions": {
     "colorMeta": {
@@ -32,14 +32,14 @@
       "read-text": { "role": "neutral", "displayName": "Tinta documental", "tonalRamp": ["oklch(15% 0 0)", "oklch(27% 0 0)", "oklch(38% 0 0)", "oklch(49% 0 0)", "oklch(60% 0 0)", "oklch(72% 0 0)", "oklch(84% 0 0)", "oklch(95% 0 0)"] }
     },
     "typographyMeta": {
-      "display": { "displayName": "Firma serif", "purpose": "Nombre de la identidad; reducción responsive descrita en DESIGN.md." },
-      "headline": { "displayName": "Encabezado de trayectoria", "purpose": "Título visible en mobile y sin mejora interactiva; tamaño fluido descrito en DESIGN.md." },
+      "display": { "displayName": "Firma serif", "purpose": "Nombre de la identidad; reducción responsive descrita en .impeccable/design-full.md, sección Typography." },
+      "headline": { "displayName": "Encabezado de trayectoria", "purpose": "Título visible en mobile y sin mejora interactiva; tamaño fluido descrito en .impeccable/design-full.md, sección Typography." },
       "title": { "displayName": "Título de Hito", "purpose": "Superficie seleccionable; Proyectos usa peso 600." },
       "title-detail": { "displayName": "Título de detalle", "purpose": "Cabecera de la región lateral desktop." },
       "body": { "displayName": "Prosa curricular", "purpose": "Resumen de identidad y párrafos del detalle." },
       "label": { "displayName": "Etiqueta de control", "purpose": "Filtros compactos; las Habilidades asociadas usan altura de línea de 20px." },
       "category": { "displayName": "Categoría del Hito", "purpose": "Etiqueta en mayúsculas sobre el título seleccionable." },
-      "read-body": { "displayName": "Lectura documental", "purpose": "CV web; tamaño y jerarquía nativos del navegador. Impresión definida en DESIGN.md." }
+      "read-body": { "displayName": "Lectura documental", "purpose": "CV web; tamaño y jerarquía nativos del navegador. Impresión definida en .impeccable/design-full.md, secciones Typography y Layout." }
     },
     "shadows": [
       { "name": "frame-ambient", "value": "0 25px 50px -12px rgb(0 0 0 / 25%)", "purpose": "Separación ambiental del marco exterior respecto al lienzo." },
