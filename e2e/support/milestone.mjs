@@ -1,6 +1,6 @@
 export async function gotoTrajectory(page, options) {
   await page.goto("./", options);
-  const entrance = page.getByRole("button", { name: "Experiencia profesional. Explorar trayectoria", exact: true });
+  const entrance = page.getByRole("button", { name: "Explorar trayectoria", exact: true });
   await entrance.click();
   await page.locator('html[data-career-stage="timeline"]:not([data-career-deploying])').waitFor();
 }

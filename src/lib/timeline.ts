@@ -31,6 +31,7 @@ if (filters && status && rail && root.dataset.timelineState !== "fallback") {
     const desktop = window.matchMedia("(min-width: 1024px)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const hero = document.querySelector<HTMLElement>(".profile-hero");
+    const cover = entrance?.closest<HTMLElement>(".interactive-experience");
     const experience = rail.parentElement!;
     // Prototipo F11: una región de lectura sustituye a la presentación en desktop.
     const reader = document.createElement("section");
@@ -68,6 +69,9 @@ if (filters && status && rail && root.dataset.timelineState !== "fallback") {
 
     function updateGeometry() {
       geometryFrame = 0;
+      if (cover) {
+        cover.dataset.scrollable = String(desktop.matches && root.dataset.careerStage === "cover" && cover.scrollHeight > cover.clientHeight + 1);
+      }
       if (hero) {
         hero.dataset.scrollable = String(desktop.matches && hero.scrollHeight > hero.clientHeight + 1);
       }
@@ -246,6 +250,8 @@ if (filters && status && rail && root.dataset.timelineState !== "fallback") {
     placeDetail();
     updateGeometry();
     const resizeObserver = new ResizeObserver(scheduleGeometry);
+    if (cover) resizeObserver.observe(cover);
+    if (entrance) resizeObserver.observe(entrance);
     if (hero) {
       resizeObserver.observe(hero);
       for (const child of hero.children) resizeObserver.observe(child);
@@ -257,7 +263,7 @@ if (filters && status && rail && root.dataset.timelineState !== "fallback") {
     if (hero) contentObserver.observe(hero, { childList: true, characterData: true, subtree: true });
     contentObserver.observe(rail, { childList: true, characterData: true, subtree: true });
     contentObserver.observe(readerBody, { childList: true, characterData: true, subtree: true });
-    for (const surface of [hero, ...scrollers.map(({ surface }) => surface)]) {
+    for (const surface of [cover, hero, ...scrollers.map(({ surface }) => surface)]) {
       if (!surface) continue;
       let scrollIdleTimer = 0;
       surface.addEventListener("scroll", () => {

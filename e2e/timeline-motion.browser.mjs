@@ -1,14 +1,39 @@
 import { expect, test } from "@playwright/test";
 import { gotoTrajectory } from "./support/milestone.mjs";
 
+test.describe("portada con entrada touch", () => {
+  test.use({ hasTouch: true, viewport: { width: 1280, height: 632 }, deviceScaleFactor: 1.5 });
+
+  test("la barra parte oculta al cargar y recargar, aparece al desplazar y vuelve al reposo", async ({ page }) => {
+    const cover = page.locator(".interactive-experience");
+    const transparent = "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)";
+    for (const navigate of [() => page.goto("./"), () => page.reload()]) {
+      await navigate();
+      await expect(page.getByRole("button", { name: "Explorar trayectoria", exact: true })).toBeVisible();
+      await expect(cover).toHaveCSS("scrollbar-color", transparent);
+      await page.locator(".career-entry__title").first().evaluate(node => {
+        node.textContent += " con plataformas distribuidas".repeat(60);
+      });
+      await expect(cover).toHaveAttribute("data-scrollable", "true");
+      await expect(cover).toHaveCSS("scrollbar-color", transparent);
+      await cover.evaluate(node => { node.scrollTop = 20; });
+      await expect(cover).not.toHaveCSS("scrollbar-color", transparent);
+      await expect.poll(() => cover.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+      await expect(cover).toHaveCSS("scrollbar-color", transparent);
+      await page.getByRole("link", { name: "Leer CV web", exact: true }).focus();
+      await expect(cover).not.toHaveCSS("scrollbar-color", transparent);
+    }
+  });
+});
+
 for (const width of [1440, 390]) {
   test(`el mosaico es un solo control y despliega los mismos Hitos sin seleccionarlos a ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("./");
-    const entrance = page.getByRole("button", { name: "Experiencia profesional. Explorar trayectoria", exact: true });
+    const entrance = page.getByRole("button", { name: "Explorar trayectoria", exact: true });
     await expect(entrance).toBeVisible();
     await expect(page.getByRole("button")).toHaveCount(1);
-    await expect(page.getByRole("link", { name: "CV web", exact: true })).toHaveCount(1);
+    await expect(page.getByRole("link", { name: "Leer CV web", exact: true })).toHaveCount(1);
     await expect(entrance.locator(".career-entry__title")).toHaveText(["Laboratorio Vigente", "Empresa de Origen"]);
     const sizes = await entrance.locator(".career-entry__tile").evaluateAll((tiles) => tiles.map((tile) => {
       const { width, height } = tile.getBoundingClientRect();
@@ -151,7 +176,7 @@ test("la carga y F5 no pintan la composición base mientras llega la mejora", as
     await navigate();
     await expect(page.getByRole("button", { name: /Explorar trayectoria/ })).toBeVisible();
     expect(await page.evaluate(() => window.visibleFallbackFrames)).toBe(0);
-    await expect(page.getByRole("link", { name: "CV web", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Leer CV web", exact: true })).toBeVisible();
   }
 });
 

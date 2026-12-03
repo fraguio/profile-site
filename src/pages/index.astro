@@ -120,8 +120,8 @@ const structuredData = JSON.stringify({
           <p><ProfileIcon name="reduced-motion" />Movimiento reducido compatible</p>
         </div>
       </header>
-      <button class="career-entry" type="button" aria-controls="timeline-rail" aria-label="Experiencia profesional. Explorar trayectoria" hidden>
-        <span class="career-entry__heading">Experiencia profesional</span>
+      <button class="career-entry" type="button" aria-controls="timeline-rail" hidden>
+        <span class="career-entry__prompt">Explorar trayectoria<ProfileIcon name="timeline" /></span>
         <span class="career-entry__grid" aria-hidden="true">
           {timeline.filter((milestone) => milestone.category === "work").map((milestone) => (
             <span class="career-entry__tile" data-entry-order={milestone.order} data-entry-title={milestone.title}>
@@ -140,7 +140,6 @@ const structuredData = JSON.stringify({
             </span>
           ))}
         </span>
-        <span class="career-entry__prompt">Explorar trayectoria<ProfileIcon name="chevron-right" /></span>
       </button>
       {timeline.length > 0 && (
         <section class="timeline" aria-labelledby="timeline-heading">
