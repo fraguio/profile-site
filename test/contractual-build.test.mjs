@@ -101,7 +101,7 @@ test("the contractual build produces the PDF and HTML outputs from the selected 
   assert.match(interactiveExperience, /href="\/profile-site\/read\/"/);
   assert.match(
     interactiveExperience,
-    /href="\/profile-site\/cv\/eduardo-nogueira-fraguio-cv\.pdf"[^>]*>(?:<svg\b[^]*?<\/svg>)?Descargar CV PDF<\/a>/,
+    /href="\/profile-site\/cv\/eduardo-nogueira-fraguio-cv\.pdf"[^>]*>(?:<svg\b[^]*?<\/svg>)?<span class="profile-hero__action-full">Descargar CV PDF<\/span>/,
   );
   assert.match(webCv, /Alicia Ejemplo/);
   assert.doesNotMatch(webCv, /projects\.example\.test|Ver proyecto/);
@@ -423,7 +423,7 @@ test("the interactive experience presents the supported trajectory without JavaS
   ]) {
     assert.match(
       interactiveExperience,
-      new RegExp(`href="${url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*>(?:<svg\\b[^]*?<\\/svg>)?${label}(?:<svg\\b[^]*?<\\/svg>)?<\\/a>`),
+      new RegExp(`href="${url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*>(?:<svg\\b[^]*?<\\/svg>)?(?:<span class="profile-hero__action-full">)?${label}(?:<svg\\b[^]*?<\\/svg>|<\\/span><span class="profile-hero__action-compact">[^<]*<\\/span>)?<\\/a>`),
     );
   }
 

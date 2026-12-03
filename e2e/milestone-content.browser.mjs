@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openMilestone } from "./support/milestone.mjs";
+import { gotoTrajectory, openMilestone } from "./support/milestone.mjs";
 
 for (const viewport of [
   { width: 1366, height: 768 },
@@ -11,9 +11,9 @@ for (const viewport of [
     test.use({ viewport, reducedMotion: "reduce" });
 
     test("los bloques curriculares conservan prosa independiente, contribuciones, contenidos y habilidades", async ({ page }) => {
-      await page.goto("./");
+      await gotoTrajectory(page);
       await page.getByRole("button", { name: "Todo", exact: true }).click();
-      const detail = page.getByRole(viewport.width >= 1024 ? "complementary" : "region", { name: /^Detalle del hito:/ });
+      const detail = page.getByRole("region", { name: /^Detalle del hito:/ });
       const open = (title) => openMilestone(page, title, "Enter");
       await open("Arquitecta de software");
       await expect(detail.getByRole("heading", { name: "Descripción", exact: true })).toBeVisible();
@@ -43,12 +43,12 @@ for (const viewport of [
     });
 
     test("Ver proyecto conserva el destino curricular y se abre mediante teclado", async ({ page }) => {
-      await page.goto("./");
+      await gotoTrajectory(page);
       await page.getByRole("button", { name: "Proyectos", exact: true }).click();
       const trigger = page.getByRole("button").filter({ hasText: "Proyecto Vigente" });
       await trigger.focus();
       await page.keyboard.press("Enter");
-      const detail = page.getByRole(viewport.width >= 1024 ? "complementary" : "region", { name: /^Detalle del hito:/ });
+      const detail = page.getByRole("region", { name: /^Detalle del hito:/ });
       const link = detail.getByRole("link", { name: "Ver proyecto", exact: true });
       await expect(link).toHaveAttribute("href", "https://projects.example.test/distributed?view=public#overview");
       for (let index = 0; index < 12 && !await link.evaluate((element) => element === document.activeElement); index++) {

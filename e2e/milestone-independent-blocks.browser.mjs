@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { gotoTrajectory } from "./support/milestone.mjs";
 import AxeBuilder from "@axe-core/playwright";
 import { openMilestone } from "./support/milestone.mjs";
 
@@ -7,7 +8,7 @@ for (const width of [1440, 360, 390]) {
     test.use({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
 
     test("cliente y proyecto identifican la participación sin sustituir contratante ni rol", async ({ page }) => {
-      await page.goto("./");
+      await gotoTrajectory(page);
       const trigger = page.getByRole("button", { name: /Cliente Ficticio — Integración de canales y plataformas distribuidas/ });
       await trigger.click();
       await expect(trigger).toHaveAttribute("aria-pressed", "true");
@@ -23,8 +24,8 @@ for (const width of [1440, 360, 390]) {
     });
 
     test("el detalle limpia los datos ausentes y permite leer bloques sin prosa", async ({ page }) => {
-      await page.goto("./");
-      const detail = page.getByRole(width >= 1024 ? "complementary" : "region", { name: /^Detalle del hito:/ });
+      await gotoTrajectory(page);
+      const detail = page.getByRole("region", { name: /^Detalle del hito:/ });
       const open = (title) => openMilestone(page, title, "Space");
       await page.getByRole("button", { name: "Todo", exact: true }).click();
       await open("Proyecto con metadatos");

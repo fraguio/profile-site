@@ -3,6 +3,7 @@ export {};
 const root = document.documentElement;
 const timeline = document.querySelector<HTMLElement>(".timeline");
 const fallback = timeline?.cloneNode(true);
+const entrance = document.querySelector<HTMLButtonElement>(".career-entry");
 let geometryFrame = 0;
 
 try {
@@ -16,9 +17,8 @@ const rail = document.querySelector<HTMLOListElement>(
   '[data-contract="timeline-rail"]',
 );
 
-if (filters && status && rail && document.documentElement.dataset.timelineState !== "fallback") {
-  const milestones = [...rail.querySelectorAll<HTMLElement>("[data-timeline-category]")];
-  const entries = milestones.map((item) => ({
+if (filters && status && rail && root.dataset.timelineState !== "fallback") {
+  const entries = [...rail.querySelectorAll<HTMLElement>("[data-timeline-category]")].map((item) => ({
     item,
     summary: item.querySelector<HTMLElement>('[data-contract="milestone-summary"]'),
     detail: item.querySelector<HTMLElement>('[data-contract="milestone-detail"]'),
@@ -29,9 +29,11 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
   if (entries.length > 0 && entries.every(({ summary, detail }) => summary && detail)) {
     type Entry = typeof entries[number];
     const desktop = window.matchMedia("(min-width: 1024px)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const hero = document.querySelector<HTMLElement>(".profile-hero");
     const experience = rail.parentElement!;
-    const reader = document.createElement("aside");
+    // Prototipo F11: una región de lectura sustituye a la presentación en desktop.
+    const reader = document.createElement("section");
     const readerArticle = document.createElement("article");
     const readerHeader = document.createElement("header");
     const readerFrame = document.createElement("div");
@@ -69,10 +71,6 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
       if (hero) {
         hero.dataset.scrollable = String(desktop.matches && hero.scrollHeight > hero.clientHeight + 1);
       }
-      if (desktop.matches) {
-        const gap = parseFloat(getComputedStyle(timeline!).columnGap);
-        root.style.setProperty("--timeline-reader-space", `${reader.getBoundingClientRect().width + gap}px`);
-      }
       for (const { surface, gradient } of scrollers) {
         const overflow = desktop.matches && surface.scrollHeight > surface.clientHeight + 1;
         surface.dataset.scrollable = String(overflow);
@@ -106,16 +104,19 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
     readerBody.dataset.contract = "timeline-reader-body";
     readerBody.setAttribute("role", "region");
     readerFrame.prepend(readerBody);
-    readerArticle.append(closeButton, readerHeader, readerFrame);
+    readerBody.append(readerHeader);
+    readerArticle.append(closeButton, readerFrame);
     reader.append(readerArticle);
 
     function placeDetail() {
       const focused = document.activeElement;
       const returnToMilestone = !desktop.matches && (focused === readerBody || focused === rail);
-      reader.setAttribute("role", desktop.matches ? "complementary" : "region");
+      reader.setAttribute("role", "region");
       readerBody.tabIndex = desktop.matches && selected ? 0 : -1;
       rail!.tabIndex = -1;
-      if (desktop.matches || !selected) {
+      if (desktop.matches) {
+        if (reader.parentElement !== timeline!.parentElement) timeline!.before(reader);
+      } else if (!selected) {
         if (reader.parentElement !== experience) experience.append(reader);
       } else {
         selected.trigger.after(reader);
@@ -135,12 +136,13 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
       selected?.trigger.setAttribute("aria-pressed", "false");
       selected = entry;
       reader.dataset.category = selected.item.dataset.timelineCategory;
-      selected.trigger.setAttribute("aria-pressed", "true");
-      reader.setAttribute("aria-label", `Detalle del hito: ${selected.trigger.getAttribute("aria-label")}`);
-      readerBody.setAttribute("aria-label", `Lectura del hito: ${selected.trigger.getAttribute("aria-label")}`);
+      selected.trigger.ariaPressed = "true";
+      const label = selected.trigger.ariaLabel;
+      reader.setAttribute("aria-label", `Detalle del hito: ${label}`);
+      readerBody.setAttribute("aria-label", `Lectura del hito: ${label}`);
       const metadata = selected.metadata.cloneNode(true);
       readerHeader.replaceChildren(...[...selected.trigger.children].map((child) => child.cloneNode(true)), metadata);
-      readerBody.replaceChildren(selected.detail!);
+      readerBody.replaceChildren(readerHeader, selected.detail!);
       placeDetail();
       readerBody.scrollTop = 0;
     }
@@ -148,7 +150,7 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
     function closeDetail() {
       if (!selected) return;
       const trigger = selected.trigger;
-      trigger.setAttribute("aria-pressed", "false");
+      trigger.ariaPressed = "false";
       selected = undefined;
       readerBody.tabIndex = -1;
       // Retiene el foco lógico sin señales causadas por el propio cierre.
@@ -163,7 +165,7 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
       trigger.type = "button";
       trigger.className = "milestone__trigger";
       trigger.dataset.contract = "milestone-trigger";
-      trigger.setAttribute("aria-pressed", "false");
+      trigger.ariaPressed = "false";
       trigger.setAttribute("aria-controls", reader.id);
       trigger.setAttribute("aria-label", [...summary!.querySelectorAll(".milestone__category, h3, .milestone__entity, .milestone__period")]
         .map((element) => element.textContent?.trim().replace(/\s+/g, " ")).join(", "));
@@ -174,6 +176,51 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
       detail!.remove();
       trigger.addEventListener("click", () => {
         if (selected !== entry) select(entry);
+      });
+    }
+
+    // Cada ficha conserva la referencia a su Hito, incluso si hay otras categorías antes.
+    if (entrance && initialFilter.value === "work") {
+      entrance.hidden = false;
+      root.dataset.careerStage = "cover";
+      timeline!.inert = true;
+
+      let deploying = false;
+      entrance.addEventListener("click", async (event) => {
+        if (root.dataset.careerStage !== "cover" || deploying) return;
+        deploying = true;
+        const keyboard = event.detail === 0;
+        // El gesto se carga al solicitarlo para respetar el budget de JavaScript inicial.
+        let motion: typeof import("./career-deployment") | undefined;
+        if (!reducedMotion.matches) {
+          try {
+            motion = await import("./career-deployment");
+          } catch {
+            // Una descarga fallida conserva el cambio inmediato al Timeline.
+          }
+        }
+        const frame = entrance.closest<HTMLElement>(".profile-frame")!;
+        const origin = motion?.measureCareer(frame, entrance, rail!);
+        entrance.hidden = true;
+        root.dataset.careerStage = "timeline";
+        // En mobile se encuadra Trayectoria una sola vez; la lectura posterior es scroll natural.
+        const heading = document.querySelector<HTMLElement>("#timeline-heading")!;
+        if (!desktop.matches) heading.scrollIntoView({ block: "start", behavior: "instant" });
+        updateGeometry();
+
+        const settle = () => {
+          delete root.dataset.careerDeploying;
+          timeline!.inert = false;
+          if (keyboard) heading.focus({ preventScroll: true });
+          updateGeometry();
+        };
+        if (!motion || !origin || reducedMotion.matches) {
+          settle();
+          return;
+        }
+
+        root.dataset.careerDeploying = "true";
+        motion.deployCareer({ frame, ...origin, rail: rail!, timeline: timeline!, hero }, settle);
       });
     }
 
@@ -244,16 +291,18 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
     }
     document.addEventListener("pointermove", resumePointerFeedback, { passive: true });
     document.addEventListener("wheel", resumePointerFeedback, { passive: true });
-    requestAnimationFrame(() => requestAnimationFrame(() => { root.dataset.timelineMotion = "ready"; }));
   }
 }
 root.dataset.timelineState = root.classList.contains("timeline-enhanced") ? "ready" : "fallback";
 } catch {
   // Una inicialización incompleta nunca sustituye el documento accesible de origen.
   cancelAnimationFrame(geometryFrame);
+  document.querySelector('[data-contract="timeline-reader"]')?.remove();
   if (fallback) timeline?.replaceWith(fallback);
   root.classList.remove("timeline-enhanced");
+  if (entrance) entrance.hidden = true;
+  delete root.dataset.careerStage;
+  delete root.dataset.careerDeploying;
   delete root.dataset.timelineDetailOpen;
-  root.style.removeProperty("--timeline-reader-space");
   root.dataset.timelineState = "fallback";
 }

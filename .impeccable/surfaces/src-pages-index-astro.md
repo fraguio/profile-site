@@ -59,3 +59,12 @@ Contexto reutilizado y contrastado con la implementación:
 - `docs/specifications/profile-site.md`: contratos generales del perfil.
 - `docs/specifications/integracion-ui-experiencia-interactiva.md`: comportamiento y presentación de la Experiencia interactiva.
 - `docs/adr/0005-usar-scroll-vertical-en-mobile.md`: decisión de scroll vertical en mobile.
+
+## Direction contract — prototipo F12, pendiente de evaluación
+
+- **THESIS:** «Del mosaico al archivo». ¿Puede seguirse una ficha desde la portada hasta su propia fila del Timeline sin abrir un Hito? Prototipo desechable en `feat/f12-grid-layout-animation`, sobre el relevo editorial de F11 (`2839fad`), sin integración aprobada.
+- **OWN-WORLD:** tinta oscura, firma Newsreader, UI Inter y oro mate para experiencia. Las fichas tienen igual tamaño; la duración se comunica mediante fechas. Mosaico y Timeline derivan de los mismos Hitos ordenados; las etiquetas breves distinguen las participaciones de un mismo cliente.
+- **STORY:** identidad compacta centrada y una fila de CV web · CV PDF · Contacto → mosaico profesional y Explorar trayectoria como un único control → Timeline con Experiencia activo y ningún Hito seleccionado → lectura explícita.
+- **FIRST VIEWPORT:** nombre, rol y acciones sin barra superior. Al desplegar, identidad completa a la izquierda y Timeline de F11 a la derecha. Solo mientras el detalle sustituye la identidad aparece la firma compacta con sus acciones; el Timeline conserva posición, anchura y scroll. Mobile mantiene detalle intercalado y scroll del documento.
+- **FORM:** `seed: none (pinned)`; dirección decidida por el titular. FLIP con Web Animations API durante 520 ms: periodo y nodo viajan a su propia fila, los títulos completos aparecen al asentarse. El módulo de movimiento se carga al activar el control; movimiento reducido y fallo de carga producen un cambio inmediato. Teclado lleva el foco a Trayectoria. Sin mejora se conserva el documento completo.
+- **FINISH:** evaluar portada, recorrido y lectura con la Fuente curricular real en desktop y mobile, teclado, movimiento reducido, fallo de mejora y ausencia de JavaScript. Reutilizar fixtures y gates existentes, entregar sin commit y con servidores efímeros detenidos. La evaluación del titular y la actualización normativa quedan pendientes.
