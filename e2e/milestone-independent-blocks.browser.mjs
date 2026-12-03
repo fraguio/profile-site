@@ -8,6 +8,11 @@ for (const width of [1440, 360, 390]) {
     test.use({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
 
     test("cliente y proyecto identifican la participación sin sustituir contratante ni rol", async ({ page }) => {
+      await page.goto("./");
+      const tile = page.locator('.career-entry__tile[data-entry-title="Cliente Ficticio — Integración de canales y plataformas distribuidas"]');
+      await expect(tile.locator(".career-entry__title")).toHaveText("Cliente Ficticio");
+      await expect(tile.locator(".career-entry__project")).toHaveText("Integración de canales y plataformas distribuidas");
+      await expect(tile).not.toContainText("Contratante Ficticia");
       await gotoTrajectory(page);
       const trigger = page.getByRole("button", { name: /Cliente Ficticio — Integración de canales y plataformas distribuidas/ });
       await trigger.click();

@@ -9,6 +9,12 @@ for (const width of [1440, 390]) {
     await expect(entrance).toBeVisible();
     await expect(page.getByRole("button")).toHaveCount(1);
     await expect(page.getByRole("link", { name: "CV web", exact: true })).toHaveCount(1);
+    await expect(entrance.locator(".career-entry__title")).toHaveText(["Laboratorio Vigente", "Empresa de Origen"]);
+    const sizes = await entrance.locator(".career-entry__tile").evaluateAll((tiles) => tiles.map((tile) => {
+      const { width, height } = tile.getBoundingClientRect();
+      return { width, height };
+    }));
+    expect(sizes.every((size) => size.width === sizes[0].width && size.height === sizes[0].height)).toBe(true);
     const titles = await entrance.locator(".career-entry__tile").evaluateAll((tiles) => tiles.map((tile) => tile.dataset.entryTitle));
     // Activar una ficha despliega el conjunto, también con un segundo clic rápido.
     await entrance.locator(".career-entry__tile").last().click();
@@ -21,6 +27,63 @@ for (const width of [1440, 390]) {
     expect(await rail.locator('[data-timeline-category="work"] h3').allTextContents()).toEqual(titles);
     await expect(page.getByRole("button", { name: "Experiencia profesional", exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByRole("navigation", { name: "Navegación del perfil" })).toHaveCount(0);
+  });
+
+  test(`las fechas y nodos llegan a su estado definitivo sin salto a ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("./");
+    await page.evaluate(() => document.fonts.ready);
+    await page.getByRole("button", { name: /Explorar trayectoria/ }).click();
+    await expect(page.locator(".career-flight")).toHaveCount(1);
+    const landing = await page.evaluate(() => {
+      const animations = document.getAnimations();
+      for (const animation of animations) {
+        animation.pause();
+        animation.currentTime = Number(animation.effect.getTiming().duration) - 0.01;
+      }
+      const textBounds = (element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const { left, top, width, height } = range.getBoundingClientRect();
+        return { left, top, width, height };
+      };
+      const nodeAppearance = (element) => {
+        const { left, top, width, height } = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return { left, top, width, height, border: style.border, background: style.backgroundColor, shadow: style.boxShadow };
+      };
+      return [...document.querySelectorAll('.career-flight__signal[data-part="period"]')].map((clone) => {
+        const item = [...document.querySelectorAll('[data-timeline-category="work"]')]
+          .find((item) => item.querySelector("h3").textContent === clone.dataset.entryTitle);
+        return {
+          order: item.dataset.entryOrder,
+          before: textBounds(clone),
+          target: textBounds(item.querySelector(".milestone__period--compact")),
+          nodeBefore: nodeAppearance([...document.querySelectorAll('.career-flight__signal[data-part="node"]')].find((node) => node.dataset.entryTitle === clone.dataset.entryTitle)),
+          nodeTarget: nodeAppearance(item.querySelector(".milestone__node")),
+        };
+      });
+    });
+    expect(landing.length).toBeGreaterThan(0);
+    for (const { before, target, nodeBefore, nodeTarget } of landing) {
+      for (const property of ["left", "top", "width", "height"]) {
+        expect(Math.abs(before[property] - target[property]), property).toBeLessThan(0.5);
+      }
+      expect(nodeBefore).toEqual(nodeTarget);
+    }
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations()) animation.finish();
+    });
+    await expect(page.locator(".career-flight")).toHaveCount(0);
+    for (const { order, target } of landing) {
+      const settled = await page.locator(`.timeline__item[data-entry-order="${order}"] .milestone__period--compact`).evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const { left, top, width, height } = range.getBoundingClientRect();
+        return { left, top, width, height };
+      });
+      expect(settled).toEqual(target);
+    }
   });
 
   for (const reducedMotion of ["no-preference", "reduce"]) {

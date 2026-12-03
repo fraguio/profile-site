@@ -451,20 +451,22 @@ test("the interactive experience presents the supported trajectory without JavaS
   assert.ok(
     body.indexOf("GitHub") < body.indexOf("Mastodon"),
   );
+  const trajectory = body.match(/<ol\b[^>]*id="timeline-rail"[^>]*>([\s\S]*?)<\/ol>/)?.[1];
+  assert.ok(trajectory, "Se espera el Timeline completo en el HTML base.");
   assert.ok(
-    body.indexOf("Arquitecta de software") < body.indexOf("Proyecto Vigente"),
+    trajectory.indexOf("Arquitecta de software") < trajectory.indexOf("Proyecto Vigente"),
   );
   assert.ok(
-    body.indexOf("Proyecto Vigente") < body.indexOf("Instituto Ficticio"),
+    trajectory.indexOf("Proyecto Vigente") < trajectory.indexOf("Instituto Ficticio"),
   );
   assert.ok(
-    body.indexOf("Instituto Ficticio") < body.indexOf("Empresa de Origen"),
+    trajectory.indexOf("Instituto Ficticio") < trajectory.indexOf("Empresa de Origen"),
   );
   assert.ok(
-    body.indexOf("Proyecto con inicio posterior") < body.indexOf("Empresa de Origen"),
+    trajectory.indexOf("Proyecto con inicio posterior") < trajectory.indexOf("Empresa de Origen"),
   );
   assert.ok(
-    body.indexOf("Empresa de Origen") < body.indexOf("Proyecto de Empate"),
+    trajectory.indexOf("Empresa de Origen") < trajectory.indexOf("Proyecto de Empate"),
   );
   assert.equal((interactiveExperience.match(/Redujo el tiempo de entrega\./g) ?? []).length, 1);
   assert.equal((interactiveExperience.match(/>Astro</g) ?? []).length, 1);

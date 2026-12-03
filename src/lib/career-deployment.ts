@@ -58,6 +58,7 @@ export function deployCareer({ frame, frameBefore, origins, rail, timeline, hero
     document.body.append(flight);
     const duration = 2520;
     const easing = "cubic-bezier(0.16, 1, 0.3, 1)";
+    const arrivalEasing = "cubic-bezier(0.65, 0, 0.35, 1)";
     const animate = (element: HTMLElement, keyframes: Keyframe[], curve = easing) => {
       const animation = element.animate(keyframes, { duration, easing: curve, fill: "both" });
       animations.push(animation);
@@ -71,23 +72,31 @@ export function deployCareer({ frame, frameBefore, origins, rail, timeline, hero
       width: `${frameAfter.width}px`, height: `${frameAfter.height}px`,
     });
     frame.prepend(frameSkin);
-    animate(frameSkin, [
-      { transform: `translate(${frameBefore.left - frameAfter.left}px, ${frameBefore.top - frameAfter.top}px) scale(${frameBefore.width / frameAfter.width}, ${frameBefore.height / frameAfter.height})` },
-      { transform: "none" },
-    ]);
     const flightItems = document.createElement("div");
     flightItems.className = "career-flight__items";
     flight.append(flightItems);
     const railBounds = rail.getBoundingClientRect();
+    const visibleOrigins = origins.filter(({ box }) => box.bottom > 0 && box.top < innerHeight);
+    const coverLeft = Math.min(...origins.map(({ box }) => box.left));
+    const coverRight = Math.max(...origins.map(({ box }) => box.right));
+    const coverCenter = (coverLeft + coverRight) / 2;
+    const waistCenter = coverCenter + (railBounds.left + railBounds.width / 2 - coverCenter) * 0.45;
+    const waistTop = Math.max(24, Math.min(visibleOrigins[0]?.box.top ?? railBounds.top, railBounds.top) + 32);
     // El recorte llega al del rail junto con las fichas, antes de retirar la capa.
     animate(flightItems, [
       { clipPath: "inset(0px 0px 0px 0px)" },
+      { clipPath: "inset(0px 0px 0px 0px)", offset: 0.42, easing: arrivalEasing },
       { clipPath: `inset(${Math.max(0, railBounds.top)}px ${Math.max(0, innerWidth - railBounds.right)}px ${Math.max(0, innerHeight - railBounds.bottom)}px ${Math.max(0, railBounds.left)}px)` },
-    ]);
-    for (const origin of origins) {
-      // Solo viajan las fichas que el visitante podía ver en la portada.
-      if (origin.box.bottom <= 0 || origin.box.top >= innerHeight) continue;
+    ], "linear");
+    let frameDeparture = 0.38;
+    // Solo viajan las fichas visibles. La cintura conserva una fila propia para cada una.
+    for (const [index, origin] of visibleOrigins.entries()) {
       const destination = origin.entry.trigger.getBoundingClientRect();
+      const waistWidth = Math.min(origin.box.width, destination.width) * 0.88;
+      const waist = { left: waistCenter - waistWidth / 2, top: waistTop + index * 52, width: waistWidth, height: 44 };
+      const edge = Math.min(1, Math.abs(origin.box.left + origin.box.width / 2 - coverCenter) / ((coverRight - coverLeft) / 2));
+      const gather = 0.38 - edge * 0.1;
+      frameDeparture = Math.min(frameDeparture, gather);
       const skin = document.createElement("span");
       skin.className = "career-flight__surface";
       Object.assign(skin.style, {
@@ -96,37 +105,45 @@ export function deployCareer({ frame, frameBefore, origins, rail, timeline, hero
       });
       flightItems.append(skin);
       animate(skin, [
-        { transform: `translate(${origin.box.left - destination.left}px, ${origin.box.top - destination.top}px) scale(${origin.box.width / destination.width}, ${origin.box.height / destination.height})`, opacity: 1 },
+        { transform: `translate(${origin.box.left - destination.left}px, ${origin.box.top - destination.top}px) scale(${origin.box.width / destination.width}, ${origin.box.height / destination.height})`, opacity: 1, easing },
+        { transform: `translate(${waist.left - destination.left}px, ${waist.top - destination.top}px) scale(${waist.width / destination.width}, ${waist.height / destination.height})`, opacity: 0.7, offset: gather, easing: arrivalEasing },
         { transform: "none", opacity: 0 },
-      ]);
+      ], "linear");
       for (const [part, selector] of [
         ["node", ".milestone__node"], ["period", ".milestone__period--compact"], ["label", "h3"],
       ] as const) {
         const target = origin.entry.trigger.querySelector<HTMLElement>(selector) ?? origin.entry.trigger;
         const end = target.getBoundingClientRect();
+        // El destino es el texto dentro de la celda, no su borde con padding.
+        const inset = part === "period" ? parseFloat(getComputedStyle(target).paddingLeft) : 0;
+        const endLeft = end.left + inset;
         const start = origin[part];
         const element = origin.tile.querySelector<HTMLElement>(part === "label" ? ".career-entry__label" : selector)!.cloneNode(true) as HTMLElement;
         element.classList.add("career-flight__signal");
         element.dataset.entryTitle = origin.tile.dataset.entryTitle;
         element.dataset.part = part;
         Object.assign(element.style, {
-          left: `${end.left}px`, top: `${end.top}px`,
-          width: `${part === "label" ? start.width : end.width}px`, height: `${start.height}px`,
+          left: `${endLeft}px`, top: `${end.top}px`,
+          width: `${part === "label" ? start.width : end.width - inset}px`, height: `${start.height}px`,
         });
         flightItems.append(element);
-        const endNode = origin.entry.trigger.querySelector<HTMLElement>(".milestone__node")!.getBoundingClientRect();
-        // Primero separa el nombre del nodo; después ambos llegan a su fila sin cruzarse.
-        const labelWaypoint = {
-          transform: `translate(${origin.node.left + (endNode.left - origin.node.left) * 0.35 + 28 - end.left}px, ${origin.node.top + (endNode.top - origin.node.top) * 0.35 + Math.max(24, origin.label.top - origin.node.top) - end.top}px)`,
-          opacity: 1, offset: 0.35,
-        };
+        const waistLeft = waist.left + (part === "period" ? 40 : 12);
+        const waistY = waist.top + (part === "node" ? 12 : part === "period" ? 14 : 38);
+        // Los títulos se retiran antes del estrechamiento; nodo y fecha siguen identificando su fila.
         animate(element, [
-          { transform: `translate(${start.left - end.left}px, ${start.top - end.top}px)`, opacity: 1 },
-          ...(part === "label" ? [labelWaypoint, { opacity: 1, offset: 0.9 }] : []),
+          { transform: `translate(${start.left - endLeft}px, ${start.top - end.top}px)`, opacity: 1, easing },
+          { transform: `translate(${waistLeft - endLeft}px, ${waistY - end.top}px)`, opacity: part === "label" ? 0 : 1, offset: gather, easing: arrivalEasing },
           { transform: "none", opacity: part === "label" ? 0 : 1 },
-        ]);
+        ], "linear");
       }
     }
+    // El marco acompaña la salida de la columna con la misma curva de llegada.
+    const frameStart = `translate(${frameBefore.left - frameAfter.left}px, ${frameBefore.top - frameAfter.top}px) scale(${frameBefore.width / frameAfter.width}, ${frameBefore.height / frameAfter.height})`;
+    animate(frameSkin, [
+      { transform: frameStart },
+      { transform: frameStart, offset: frameDeparture, easing: arrivalEasing },
+      { transform: "none" },
+    ], "linear");
     const lastAnimation = animate(timeline, [
       { opacity: 0, offset: 0 }, { opacity: 0, offset: 0.62 }, { opacity: 1 },
     ], "linear");

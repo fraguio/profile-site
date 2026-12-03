@@ -133,7 +133,10 @@ const structuredData = JSON.stringify({
                   )
                   : <span class="milestone__period-end"> – Actualidad</span>}
               </span>
-              <span class="career-entry__label">{milestone.entryLabel}</span>
+              <span class="career-entry__label">
+                <span class="career-entry__title">{milestone.entryLabel}</span>
+                {milestone.entryProject && <span class="career-entry__project">{milestone.entryProject}</span>}
+              </span>
             </span>
           ))}
         </span>

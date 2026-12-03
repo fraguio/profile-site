@@ -68,6 +68,7 @@ type TimelineMilestone = {
   endDate?: string;
   endDateLabel?: string;
   entryLabel?: string;
+  entryProject?: string;
   entity?: string;
   highlights: string[];
   location?: string;
@@ -236,12 +237,8 @@ function createTimeline(resume: Resume) {
       description: text(work.description),
       endDate: work.endDate,
       endDateLabel: work.endDate ? formatDate(work.endDate) : undefined,
-      entryLabel: [
-        text(work.clientName) ?? text(work.name)?.split(/[\s,]/u)[0] ?? title,
-        work.clientName && (resume.work ?? []).filter((entry) => entry.clientName === work.clientName).length > 1
-          ? text(work.projectName)?.split(/\s+[–—]\s+/u)[0]
-          : undefined,
-      ].filter(Boolean).join(" — "),
+      entryLabel: text(work.clientName) ?? text(work.name) ?? title,
+      entryProject: text(work.projectName),
       entity: participationTitle ? text(work.name) : title === work.name ? undefined : text(work.name),
       highlights: uniqueTexts(work.highlights),
       location: text(work.location),
