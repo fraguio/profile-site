@@ -883,6 +883,8 @@ input:focus-visible {
 }
 
 .milestone__trigger {
+  --milestone-surface-padding: 12px;
+  --milestone-title-leading: 21.3125px;
   width: 100%;
   border: 0;
   background: transparent;
@@ -905,7 +907,7 @@ input:focus-visible {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 12px;
+  padding: var(--milestone-surface-padding) 12px;
   border: 1px solid transparent;
   border-radius: 12px;
 }
@@ -929,7 +931,7 @@ input:focus-visible {
   font-size: 15.5px;
   font-weight: 500;
   color: #f1f5f9;
-  line-height: 1.375;
+  line-height: var(--milestone-title-leading);
   letter-spacing: normal;
 }
 
@@ -973,6 +975,9 @@ input:focus-visible {
   grid-column: 2;
   grid-row: 1;
   justify-self: center;
+  align-self: start;
+  /* Centro de la primera línea del título, después de categoría y separación. */
+  margin-top: calc(var(--milestone-surface-padding) + 1px + 16.5px + 4px + var(--milestone-title-leading) / 2 - 10px);
   z-index: 1;
   width: 20px;
   height: 20px;
@@ -1241,6 +1246,8 @@ input:focus-visible {
   }
 
   .timeline-enhanced .milestone__trigger {
+    --milestone-surface-padding: 10px;
+    --milestone-title-leading: 21.75px;
     grid-template-columns: 24px minmax(0, 1fr);
     align-items: start;
     gap: 4px 8px;
@@ -1258,7 +1265,6 @@ input:focus-visible {
   .timeline-enhanced .milestone__trigger .milestone__node {
     grid-column: 1;
     grid-row: 2;
-    margin-top: 14px;
   }
 
   .timeline-enhanced .milestone__trigger .milestone__surface {
@@ -1266,7 +1272,6 @@ input:focus-visible {
     grid-row: 2;
     align-items: flex-start;
     gap: 0;
-    padding: 10px 12px;
   }
 
   .timeline-enhanced .milestone__trigger .milestone__chevron {
@@ -1275,7 +1280,6 @@ input:focus-visible {
 
   .timeline-enhanced .milestone__trigger h3 {
     font-size: 15px;
-    line-height: 1.45;
   }
 
   .timeline-enhanced .milestone__trigger .milestone__entity {
@@ -1447,7 +1451,7 @@ input:focus-visible {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr);
   align-content: start;
-  align-items: center;
+  align-items: start;
   gap: 12px 8px;
   grid-column: span 2;
   min-width: 0;
@@ -1457,6 +1461,38 @@ input:focus-visible {
   border-radius: 8px;
   background: #0c1f2a;
   text-align: left;
+}
+
+.career-entry__tile::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 21.25px;
+  width: 1.5px;
+  background: linear-gradient(to bottom, transparent, #163040 20%, #163040 80%, transparent);
+  pointer-events: none;
+}
+
+.career-entry__tile > .milestone__node {
+  grid-column: 1;
+  grid-row: 2;
+  z-index: 1;
+  margin-top: calc((21.75px - 20px) / 2);
+}
+
+.career-entry__tile > .milestone__period--compact {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.milestone__project-title {
+  display: block;
+}
+
+.milestone__trigger .milestone__project-title {
+  font-weight: 400;
+  color: #cbd5e1;
 }
 
 .career-entry .milestone__node,
@@ -1484,7 +1520,8 @@ input:focus-visible {
 
 .career-entry__label {
   display: grid;
-  grid-column: 1 / -1;
+  grid-column: 2;
+  grid-row: 2;
   gap: 6px;
   overflow-wrap: anywhere;
 }

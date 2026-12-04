@@ -13,8 +13,21 @@ for (const width of [1440, 360, 390]) {
       await expect(tile.locator(".career-entry__title")).toHaveText("Cliente Ficticio");
       await expect(tile.locator(".career-entry__project")).toHaveText("Integración de canales y plataformas distribuidas");
       await expect(tile).not.toContainText("Contratante Ficticia");
+      const tileAlignment = await tile.evaluate((element) => {
+        const node = element.querySelector(".milestone__node").getBoundingClientRect();
+        const title = element.querySelector(".career-entry__title");
+        return node.top + node.height / 2 - title.getBoundingClientRect().top - parseFloat(getComputedStyle(title).lineHeight) / 2;
+      });
+      expect(Math.abs(tileAlignment)).toBeLessThan(0.5);
       await gotoTrajectory(page);
       const trigger = page.getByRole("button", { name: /Cliente Ficticio — Integración de canales y plataformas distribuidas/ });
+      await expect(trigger.locator(".milestone__project-title")).toHaveCSS("display", "block");
+      const titleAlignment = await trigger.evaluate((element) => {
+        const node = element.querySelector(".milestone__node").getBoundingClientRect();
+        const title = element.querySelector("h3");
+        return node.top + node.height / 2 - title.getBoundingClientRect().top - parseFloat(getComputedStyle(title).lineHeight) / 2;
+      });
+      expect(Math.abs(titleAlignment)).toBeLessThan(0.5);
       await trigger.click();
       await expect(trigger).toHaveAttribute("aria-pressed", "true");
       await expect(trigger).toContainText("Contratante Ficticia");

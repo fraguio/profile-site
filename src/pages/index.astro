@@ -193,7 +193,9 @@ const structuredData = JSON.stringify({
                       <div class="milestone__surface">
                         <div class="milestone__text">
                           <p class="milestone__category">{milestone.category === "work" ? "Experiencia" : milestone.category === "projects" ? "Proyecto" : milestone.categoryLabel}</p>
-                          {milestone.title && <h3>{milestone.title}</h3>}
+                          {milestone.title && <h3>{milestone.entryProject && milestone.title !== milestone.entryProject ? (
+                            <><span>{milestone.entryLabel}</span><span class="visually-hidden"> — </span><span class="milestone__project-title">{milestone.entryProject}</span></>
+                          ) : milestone.title}</h3>}
                           {milestone.entity && <p class="milestone__entity">{milestone.entity}</p>}
                         </div>
                         <span class="milestone__chevron" aria-hidden="true"><ProfileIcon name="chevron-right" /></span>
