@@ -1,53 +1,55 @@
 export {};
 
-const root = document.documentElement;
-const timeline = document.querySelector<HTMLElement>(".timeline");
+const pageDocument = document;
+const root = pageDocument.documentElement;
+const state = root.dataset;
+const timeline = pageDocument.querySelector<HTMLElement>(".timeline");
 const fallback = timeline?.cloneNode(true);
-const entrance = document.querySelector<HTMLButtonElement>(".career-entry");
+const entrance = pageDocument.querySelector<HTMLButtonElement>(".career-entry");
 let geometryFrame = 0;
 
 try {
-const filters = document.querySelector<HTMLFieldSetElement>(
+const filters = pageDocument.querySelector<HTMLFieldSetElement>(
   '[data-contract="timeline-filters"]',
 );
-const status = document.querySelector<HTMLElement>(
+const status = pageDocument.querySelector<HTMLElement>(
   '[data-contract="timeline-filter-status"]',
 );
-const rail = document.querySelector<HTMLOListElement>(
+const rail = pageDocument.querySelector<HTMLOListElement>(
   '[data-contract="timeline-rail"]',
 );
 
-if (filters && status && rail && root.dataset.timelineState !== "fallback") {
+if (filters && status && rail && state.timelineState !== "fallback") {
   const entries = [...rail.querySelectorAll<HTMLElement>("[data-timeline-category]")].map((item) => ({
     item,
     summary: item.querySelector<HTMLElement>('[data-contract="milestone-summary"]'),
     detail: item.querySelector<HTMLElement>('[data-contract="milestone-detail"]'),
-    metadata: document.createElement("div"),
-    trigger: document.createElement("button"),
+    metadata: pageDocument.createElement("div"),
+    trigger: pageDocument.createElement("button"),
   }));
 
   if (entries.length > 0 && entries.every(({ summary, detail }) => summary && detail)) {
     type Entry = typeof entries[number];
     const desktop = window.matchMedia("(min-width: 1024px)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const hero = document.querySelector<HTMLElement>(".profile-hero");
+    const hero = pageDocument.querySelector<HTMLElement>(".profile-hero");
     const cover = entrance?.closest<HTMLElement>(".interactive-experience");
     const experience = rail.parentElement!;
     // Prototipo F11: una región de lectura sustituye a la presentación en desktop.
-    const reader = document.createElement("section");
-    const readerArticle = document.createElement("article");
-    const readerHeader = document.createElement("header");
-    const readerFrame = document.createElement("div");
-    const readerBody = document.createElement("div");
-    const closeTemplate = document.querySelector<HTMLTemplateElement>('[data-contract="timeline-close-template"]')!;
+    const reader = pageDocument.createElement("section");
+    const readerArticle = pageDocument.createElement("article");
+    const readerHeader = pageDocument.createElement("header");
+    const readerFrame = pageDocument.createElement("div");
+    const readerBody = pageDocument.createElement("div");
+    const closeTemplate = pageDocument.querySelector<HTMLTemplateElement>('[data-contract="timeline-close-template"]')!;
     const closeButton = closeTemplate.content.querySelector("button")!.cloneNode(true) as HTMLButtonElement;
-    const railFrame = document.createElement("div");
+    const railFrame = pageDocument.createElement("div");
     railFrame.className = "timeline__rail-frame";
     rail.before(railFrame);
     railFrame.append(rail);
     const scrollers = [
-      { surface: rail, frame: railFrame, gradient: document.createElement("span") },
-      { surface: readerBody, frame: readerFrame, gradient: document.createElement("span") },
+      { surface: rail, frame: railFrame, gradient: pageDocument.createElement("span") },
+      { surface: readerBody, frame: readerFrame, gradient: pageDocument.createElement("span") },
     ];
     for (const { frame, gradient } of scrollers) {
       gradient.className = "timeline__scroll-gradient";
@@ -62,7 +64,7 @@ if (filters && status && rail && root.dataset.timelineState !== "fallback") {
     let selected: Entry | undefined;
 
     function updateDetailState() {
-      root.dataset.timelineDetailOpen = String(Boolean(selected));
+      state.timelineDetailOpen = String(Boolean(selected));
       reader.inert = !selected;
       reader.setAttribute("aria-hidden", String(!selected));
     }
@@ -70,7 +72,7 @@ if (filters && status && rail && root.dataset.timelineState !== "fallback") {
     function updateGeometry() {
       geometryFrame = 0;
       if (cover) {
-        cover.dataset.scrollable = String(desktop.matches && root.dataset.careerStage === "cover" && cover.scrollHeight > cover.clientHeight + 1);
+        cover.dataset.scrollable = String(desktop.matches && state.careerStage === "cover" && cover.scrollHeight > cover.clientHeight + 1);
       }
       if (hero) {
         hero.dataset.scrollable = String(desktop.matches && hero.scrollHeight > hero.clientHeight + 1);
@@ -113,7 +115,7 @@ if (filters && status && rail && root.dataset.timelineState !== "fallback") {
     reader.append(readerArticle);
 
     function placeDetail() {
-      const focused = document.activeElement;
+      const focused = pageDocument.activeElement;
       const returnToMilestone = !desktop.matches && (focused === readerBody || focused === rail);
       reader.setAttribute("role", "region");
       readerBody.tabIndex = desktop.matches && selected ? 0 : -1;
@@ -136,7 +138,7 @@ if (filters && status && rail && root.dataset.timelineState !== "fallback") {
 
     function select(entry: Entry) {
       if (entry.item.hidden) return;
-      delete root.dataset.timelineFocusResting;
+      delete state.timelineFocusResting;
       selected?.trigger.setAttribute("aria-pressed", "false");
       selected = entry;
       reader.dataset.category = selected.item.dataset.timelineCategory;
@@ -158,7 +160,7 @@ if (filters && status && rail && root.dataset.timelineState !== "fallback") {
       selected = undefined;
       readerBody.tabIndex = -1;
       // Retiene el foco lógico sin señales causadas por el propio cierre.
-      root.dataset.timelineFocusResting = "idle";
+      state.timelineFocusResting = "idle";
       trigger.focus({ preventScroll: true });
       updateDetailState();
       scheduleGeometry();
@@ -186,45 +188,46 @@ if (filters && status && rail && root.dataset.timelineState !== "fallback") {
     // Cada ficha conserva la referencia a su Hito, incluso si hay otras categorías antes.
     if (entrance && initialFilter.value === "work") {
       entrance.hidden = false;
-      root.dataset.careerStage = "cover";
+      state.careerStage = "cover";
       timeline!.inert = true;
 
       let deploying = false;
       entrance.addEventListener("click", async (event) => {
-        if (root.dataset.careerStage !== "cover" || deploying) return;
+        if (state.careerStage !== "cover" || deploying) return;
         deploying = true;
         const keyboard = event.detail === 0;
-        // El gesto se carga al solicitarlo para respetar el budget de JavaScript inicial.
-        let motion: typeof import("./career-deployment") | undefined;
-        if (!reducedMotion.matches) {
-          try {
-            motion = await import("./career-deployment");
-          } catch {
-            // Una descarga fallida conserva el cambio inmediato al Timeline.
+        const returnToSummary = !desktop.matches;
+        const returnControl = new AbortController();
+        if (returnToSummary) {
+          const cancel = () => returnControl.abort();
+          for (const type of ["wheel", "touchstart", "touchmove", "pointerdown", "keydown", "resize"]) {
+            window.addEventListener(type, cancel, { capture: true, passive: true, signal: returnControl.signal });
           }
         }
-        const frame = entrance.closest<HTMLElement>(".profile-frame")!;
-        const origin = motion?.measureCareer(frame, entrance, rail!);
-        entrance.hidden = true;
-        root.dataset.careerStage = "timeline";
-        // En mobile se encuadra Trayectoria una sola vez; la lectura posterior es scroll natural.
-        const heading = document.querySelector<HTMLElement>("#timeline-heading")!;
-        if (!desktop.matches) heading.scrollIntoView({ block: "start", behavior: "instant" });
-        updateGeometry();
-
-        const settle = () => {
-          delete root.dataset.careerDeploying;
-          timeline!.inert = false;
-          if (keyboard) heading.focus({ preventScroll: true });
-          updateGeometry();
-        };
-        if (!motion || !origin || reducedMotion.matches) {
-          settle();
-          return;
+        const heading = pageDocument.querySelector<HTMLElement>("#timeline-heading")!;
+        // El gesto se carga al solicitarlo para respetar el budget de JavaScript inicial.
+        if (!reducedMotion.matches) {
+          try {
+            const motion = await import("./career-deployment");
+            if (!reducedMotion.matches) {
+              motion.openCareer(entrance, updateGeometry, keyboard, returnToSummary ? returnControl : undefined);
+              return;
+            }
+          } catch {
+            // Un fallo de movimiento conserva el contenido completo sin esperar un viaje.
+          }
         }
-
-        root.dataset.careerDeploying = "true";
-        motion.deployCareer({ frame, ...origin, rail: rail!, timeline: timeline!, hero }, settle);
+        entrance.hidden = true;
+        state.careerStage = "timeline";
+        delete state.careerDeploying;
+        timeline!.inert = false;
+        if (keyboard && !returnControl.signal.aborted) {
+          (returnToSummary ? hero!.querySelector<HTMLElement>("h1")! : heading).focus({ preventScroll: true });
+        }
+        // Sin viaje, una columna muestra directamente la identidad completa.
+        if (returnToSummary && !returnControl.signal.aborted) window.scrollTo({ top: 0, behavior: "instant" });
+        returnControl.abort();
+        updateGeometry();
       });
     }
 
@@ -275,40 +278,40 @@ if (filters && status && rail && root.dataset.timelineState !== "fallback") {
       }, { passive: true });
     }
     window.addEventListener("resize", scheduleGeometry);
-    document.fonts.ready.then(scheduleGeometry);
-    document.fonts.addEventListener("loadingdone", scheduleGeometry);
+    pageDocument.fonts.ready.then(scheduleGeometry);
+    pageDocument.fonts.addEventListener("loadingdone", scheduleGeometry);
     desktop.addEventListener("change", placeDetail);
     closeButton.addEventListener("click", closeDetail);
-    document.addEventListener("keydown", (event) => {
-      root.dataset.timelineInputModality = "keyboard";
+    pageDocument.addEventListener("keydown", (event) => {
+      state.timelineInputModality = "keyboard";
       if (event.key === "Escape" && selected) {
         event.preventDefault();
         closeDetail();
       } else if (event.key !== "Escape") {
-        delete root.dataset.timelineFocusResting;
+        delete state.timelineFocusResting;
       }
     });
-    document.addEventListener("pointerdown", () => {
-      root.dataset.timelineInputModality = "pointer";
-      delete root.dataset.timelineFocusResting;
+    pageDocument.addEventListener("pointerdown", () => {
+      state.timelineInputModality = "pointer";
+      delete state.timelineFocusResting;
     });
     function resumePointerFeedback() {
-      if (root.dataset.timelineFocusResting === "idle") root.dataset.timelineFocusResting = "pointer";
+      if (state.timelineFocusResting === "idle") state.timelineFocusResting = "pointer";
     }
-    document.addEventListener("pointermove", resumePointerFeedback, { passive: true });
-    document.addEventListener("wheel", resumePointerFeedback, { passive: true });
+    pageDocument.addEventListener("pointermove", resumePointerFeedback, { passive: true });
+    pageDocument.addEventListener("wheel", resumePointerFeedback, { passive: true });
   }
 }
-root.dataset.timelineState = root.classList.contains("timeline-enhanced") ? "ready" : "fallback";
+state.timelineState = root.classList.contains("timeline-enhanced") ? "ready" : "fallback";
 } catch {
   // Una inicialización incompleta nunca sustituye el documento accesible de origen.
   cancelAnimationFrame(geometryFrame);
-  document.querySelector('[data-contract="timeline-reader"]')?.remove();
+  pageDocument.querySelector('[data-contract="timeline-reader"]')?.remove();
   if (fallback) timeline?.replaceWith(fallback);
   root.classList.remove("timeline-enhanced");
   if (entrance) entrance.hidden = true;
-  delete root.dataset.careerStage;
-  delete root.dataset.careerDeploying;
-  delete root.dataset.timelineDetailOpen;
-  root.dataset.timelineState = "fallback";
+  delete state.careerStage;
+  delete state.careerDeploying;
+  delete state.timelineDetailOpen;
+  state.timelineState = "fallback";
 }

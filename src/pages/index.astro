@@ -10,7 +10,7 @@ import PageMetadata from "../components/PageMetadata.astro";
 import ProfileIcon from "../components/ProfileIcon.astro";
 import "../styles/interactive-experience.css";
 
-// Prototipo desechable F12: seguir una ficha hasta su fila sin abrir un Hito.
+// F12: seguir una ficha hasta su fila sin abrir un Hito.
 const readPath = `${import.meta.env.BASE_URL}read/`;
 const pdfPath = `${import.meta.env.BASE_URL}cv/eduardo-nogueira-fraguio-cv.pdf`;
 const location = formattedLocation;
@@ -91,7 +91,7 @@ const structuredData = JSON.stringify({
       </nav>
     </header>
       <header class="profile-hero">
-        <h1>{resume.basics.name}</h1>
+        <h1 id="profile-heading" tabindex="-1">{resume.basics.name}</h1>
         <p class="profile-hero__role">{resume.basics.label}</p>
         <p class="profile-hero__summary">{resume.basics.summary}</p>
         <nav class="profile-hero__actions" aria-label="Acciones principales">

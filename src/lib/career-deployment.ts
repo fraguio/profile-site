@@ -1,4 +1,4 @@
-// Prototipo F12. Carga diferida: esta coreografía solo se necesita al desplegar el archivo.
+// F12. Carga diferida: esta coreografía solo se necesita al desplegar el archivo.
 type Deployment = {
   frame: HTMLElement;
   frameBefore: DOMRect;
@@ -15,7 +15,43 @@ type Deployment = {
   }>;
 };
 
-export function measureCareer(frame: HTMLElement, entrance: HTMLElement, rail: HTMLElement) {
+export function openCareer(entrance: HTMLElement, updateGeometry: () => void, keyboard: boolean, returnControl?: AbortController) {
+  const root = document.documentElement;
+  const rail = document.querySelector<HTMLElement>('[data-contract="timeline-rail"]')!;
+  const timeline = document.querySelector<HTMLElement>(".timeline")!;
+  const hero = document.querySelector<HTMLElement>(".profile-hero");
+  const identity = keyboard ? document.querySelector<HTMLElement>("#profile-heading")! : undefined;
+  const heading = document.querySelector<HTMLElement>("#timeline-heading")!;
+  const frame = entrance.closest<HTMLElement>(".profile-frame")!;
+  const origin = measureCareer(frame, entrance, rail);
+  if (returnControl) {
+    window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => returnControl.abort(), { signal: returnControl.signal });
+  }
+  entrance.hidden = true;
+  root.dataset.careerStage = "timeline";
+  if (!window.matchMedia("(min-width: 1024px)").matches) {
+    heading.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+  updateGeometry();
+  root.dataset.careerDeploying = "true";
+  deployCareer({ frame, ...origin, rail, timeline, hero }, (arrived) => {
+    delete root.dataset.careerDeploying;
+    timeline.inert = false;
+    if (keyboard && !returnControl?.signal.aborted) heading.focus({ preventScroll: true });
+    updateGeometry();
+    if (!returnControl) return;
+    if (arrived && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) returnToIdentity(returnControl, identity);
+    else {
+      if (!returnControl.signal.aborted) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        identity?.focus({ preventScroll: true });
+      }
+      returnControl.abort();
+    }
+  });
+}
+
+function measureCareer(frame: HTMLElement, entrance: HTMLElement, rail: HTMLElement) {
   const tiles = [...rail.querySelectorAll<HTMLElement>('[data-timeline-category="work"]')].map((item) => ({
     entry: { trigger: item.querySelector<HTMLButtonElement>(".milestone__trigger")! },
     tile: entrance.querySelector<HTMLElement>(`[data-entry-order="${item.dataset.entryOrder}"]`)!,
@@ -32,13 +68,49 @@ export function measureCareer(frame: HTMLElement, entrance: HTMLElement, rail: H
   };
 }
 
-export function deployCareer({ frame, frameBefore, origins, rail, timeline, hero }: Deployment, settled: () => void) {
+function returnToIdentity(control: AbortController, identity?: HTMLElement) {
+  if (control.signal.aborted) return;
+  let returning = false;
+  let cleanupTimer = 0;
+  const cleanup = () => {
+    window.clearTimeout(returnTimer);
+    window.clearTimeout(cleanupTimer);
+    window.removeEventListener("scrollend", complete);
+    control.signal.removeEventListener("abort", cancel);
+    control.abort();
+  };
+  const complete = () => {
+    window.clearTimeout(cleanupTimer);
+    if (window.scrollY > 1) {
+      cleanupTimer = window.setTimeout(complete, 50);
+      return;
+    }
+    identity?.focus({ preventScroll: true });
+    cleanup();
+  };
+  const cancel = () => {
+    if (returning) window.scrollTo({ top: window.scrollY, behavior: "instant" });
+    cleanup();
+  };
+  control.signal.addEventListener("abort", cancel, { once: true });
+  // La pausa deja reconocer la llegada antes de recuperar el resumen.
+  const returnTimer = window.setTimeout(() => {
+    if (window.scrollY <= 1) { complete(); return; }
+    returning = true;
+    window.addEventListener("scrollend", complete, { once: true });
+    cleanupTimer = window.setTimeout(complete, 1500);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, 180);
+}
+
+function deployCareer({ frame, frameBefore, origins, rail, timeline, hero }: Deployment, settled: (arrived: boolean) => void) {
   const animations: Animation[] = [];
   const flight = document.createElement("div");
   const frameSkin = document.createElement("div");
   flight.className = "career-flight";
   flight.setAttribute("aria-hidden", "true");
   let finished = false;
+  let arrived = false;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const changeMotion = () => { if (reducedMotion.matches) finish(); };
   const finish = () => {
@@ -49,7 +121,7 @@ export function deployCareer({ frame, frameBefore, origins, rail, timeline, hero
     frameSkin.remove();
     window.removeEventListener("resize", finish);
     reducedMotion.removeEventListener("change", changeMotion);
-    settled();
+    settled(arrived);
   };
   window.addEventListener("resize", finish);
   reducedMotion.addEventListener("change", changeMotion);
@@ -148,7 +220,7 @@ export function deployCareer({ frame, frameBefore, origins, rail, timeline, hero
       { opacity: 0, offset: 0 }, { opacity: 0, offset: 0.62 }, { opacity: 1 },
     ], "linear");
     if (hero) animate(hero, [{ opacity: 0 }, { opacity: 0, offset: 0.68 }, { opacity: 1 }], "linear");
-    void lastAnimation.finished.then(finish, finish);
+    void lastAnimation.finished.then(() => { arrived = true; finish(); }, finish);
   } catch {
     // Si falla únicamente el movimiento, el Timeline ya es utilizable.
     finish();

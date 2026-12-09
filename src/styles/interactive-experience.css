@@ -1555,6 +1555,7 @@ input:focus-visible {
 .career-entry:hover .career-entry__prompt { color: #f5c667; }
 .career-entry:active .career-entry__tile { background: #183547; }
 .career-entry:focus-visible { outline: none; box-shadow: inset 0 0 0 1px #c9bea6; }
+#profile-heading:focus-visible,
 #timeline-heading:focus-visible { outline: 1px solid #c9bea6; outline-offset: 4px; }
 .timeline-enhanced .profile-hero__explore { display: none; }
 

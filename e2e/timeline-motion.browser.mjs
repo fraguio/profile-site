@@ -112,22 +112,196 @@ for (const width of [1440, 390]) {
   });
 
   for (const reducedMotion of ["no-preference", "reduce"]) {
-    test(`Explorar con teclado lleva el foco a Trayectoria a ${width} px con ${reducedMotion}`, async ({ page }) => {
+    test(`Explorar con teclado finaliza en ${width < 1024 ? "la identidad" : "Trayectoria"} a ${width} px con ${reducedMotion}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion });
       await page.goto("./");
       for (let index = 0; index < 4; index++) await page.keyboard.press("Tab");
       await expect(page.getByRole("button", { name: /Explorar trayectoria/ })).toBeFocused();
       await page.keyboard.press("Enter");
-      await expect(page.getByRole("heading", { name: "Trayectoria", exact: true })).toBeFocused();
-      await expect(page.getByRole("heading", { name: "Trayectoria", exact: true })).toBeInViewport();
+      const destination = width < 1024 ? page.getByRole("heading", { level: 1 }) : page.getByRole("heading", { name: "Trayectoria", exact: true });
+      await expect(destination).toBeFocused();
+      await expect(destination).toBeInViewport();
+      await expect(destination).not.toHaveCSS("outline-style", "none");
+      const arrivalY = await page.evaluate(() => scrollY);
+      await page.waitForTimeout(600);
+      expect(await page.evaluate(() => scrollY)).toBe(arrivalY);
       await expect(page.locator('[data-contract="milestone-trigger"][aria-pressed="true"]')).toHaveCount(0);
       if (reducedMotion === "reduce") expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
       await page.keyboard.press("Tab");
-      await expect(page.getByRole("button", { name: "Todo", exact: true })).toBeFocused();
+      const next = width < 1024 ? page.getByRole("link", { name: "Leer CV web", exact: true }) : page.getByRole("button", { name: "Todo", exact: true });
+      await expect(next).toBeFocused();
     });
   }
 }
+
+test.describe("resumen al terminar en una columna", () => {
+  test.use({ hasTouch: true });
+
+  for (const [width, height] of [[360, 800], [390, 844], [800, 360], [844, 390], [800, 1280], [900, 500], [900, 501], [960, 600]]) {
+    test(`el toque espera la llegada y regresa al resumen a ${width} × ${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("./");
+      await expect(page.locator(".profile-hero__summary")).toBeHidden();
+      await page.locator(".career-entry__prompt").tap();
+      await expect(page.locator(".career-flight")).toHaveCount(1);
+      const arrivalY = await page.evaluate(() => {
+        for (const animation of document.getAnimations()) {
+          animation.pause();
+          animation.currentTime = Number(animation.effect.getTiming().duration) - 1;
+        }
+        return scrollY;
+      });
+      // El fixture corto cabe entero en tablet vertical y no necesita desplazar el documento.
+      if (height <= 844) expect(arrivalY).toBeGreaterThan(0);
+      await expect(page.locator("#timeline-heading")).toBeInViewport();
+      await page.waitForTimeout(240);
+      expect(await page.evaluate(() => scrollY)).toBe(arrivalY);
+      await page.evaluate(() => { for (const animation of document.getAnimations()) animation.finish(); });
+      await expect(page.locator(".career-flight")).toHaveCount(0);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+      await expect(page.locator(".profile-hero__summary")).toBeInViewport();
+      await expect(page.locator('[data-contract="milestone-trigger"][aria-pressed="true"]')).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Experiencia profesional", exact: true })).toHaveAttribute("aria-pressed", "true");
+    });
+  }
+
+  for (const phase of ["wait", "return"]) {
+    test(`Tab durante ${phase} cancela el regreso iniciado con teclado y conserva el foco del visitante`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto("./");
+      await page.locator(".career-entry").focus();
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".career-flight")).toHaveCount(1);
+      const arrivalY = await page.evaluate(() => scrollY);
+      await page.evaluate(() => { for (const animation of document.getAnimations()) animation.finish(); });
+      await expect(page.locator("#timeline-heading")).toBeFocused();
+      if (phase === "return") await page.waitForFunction(y => scrollY < y - 10, arrivalY, { polling: "raf" });
+      await page.keyboard.press("Tab");
+      const filter = page.getByRole("button", { name: "Todo", exact: true });
+      await expect(filter).toBeFocused();
+      await page.waitForTimeout(1700);
+      await expect(filter).toBeFocused();
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    });
+  }
+
+  test("Tab durante el viaje conserva el nuevo foco al asentarse el Timeline", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("./");
+    await page.locator(".career-entry").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".career-flight")).toHaveCount(1);
+    await page.keyboard.press("Tab");
+    await page.evaluate(() => { window.visitorFocus = document.activeElement; });
+    await page.evaluate(() => { for (const animation of document.getAnimations()) animation.finish(); });
+    await expect(page.locator(".career-flight")).toHaveCount(0);
+    await page.waitForTimeout(1700);
+    expect(await page.evaluate(() => document.activeElement === window.visitorFocus)).toBe(true);
+  });
+
+  for (const [phase, input] of [["flight", "pointerdown"], ["wait", "touchstart"], ["return", "wheel"]]) {
+    test(`${input} cede el control durante ${phase}`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto("./");
+      await page.locator(".career-entry__prompt").tap();
+      await expect(page.locator(".career-flight")).toHaveCount(1);
+      const arrivalY = await page.evaluate(() => scrollY);
+      if (phase !== "flight") {
+        await page.evaluate(() => { for (const animation of document.getAnimations()) animation.finish(); });
+        await expect(page.locator(".career-flight")).toHaveCount(0);
+      }
+      if (phase === "return") await page.waitForFunction(y => scrollY < y - 10, arrivalY, { polling: "raf" });
+      if (input === "wheel") await page.mouse.wheel(0, 100);
+      else if (input === "pointerdown") await page.mouse.click(5, 5);
+      else await page.locator("body").dispatchEvent("touchstart");
+      if (phase === "flight") await page.evaluate(() => { for (const animation of document.getAnimations()) animation.finish(); });
+      await expect(page.locator(".career-flight")).toHaveCount(0);
+      await page.waitForTimeout(1700);
+      expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+      await page.locator("#timeline-heading").scrollIntoViewIfNeeded();
+      await expect(page.locator("#timeline-heading")).toBeInViewport();
+    });
+  }
+
+  test("el teclado durante la carga del movimiento cancela el regreso pendiente", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    let requested = false;
+    let release;
+    const loading = new Promise(resolve => { release = resolve; });
+    await page.route("**/career-deployment.*.js", async route => {
+      requested = true;
+      await loading;
+      await route.continue();
+    });
+    await page.goto("./");
+    await page.locator(".career-entry__prompt").tap();
+    await expect.poll(() => requested).toBe(true);
+    await page.keyboard.press("Shift");
+    release();
+    await expect(page.locator(".career-flight")).toHaveCount(1);
+    await page.evaluate(() => { for (const animation of document.getAnimations()) animation.finish(); });
+    await expect(page.locator(".career-flight")).toHaveCount(0);
+    await page.waitForTimeout(900);
+    await expect(page.locator("#timeline-heading")).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  });
+
+  for (const mode of ["reduce", "unavailable", "broken"]) {
+    for (const input of ["touch", "keyboard"]) {
+      test(`${mode} muestra directamente la identidad completa sin viaje con ${input}`, async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        let blocked = false;
+        if (mode === "reduce") await page.emulateMedia({ reducedMotion: "reduce" });
+        if (mode === "unavailable") await page.route("**/career-deployment.*.js", route => { blocked = true; return route.abort(); });
+        if (mode === "broken") await page.addInitScript(() => { Element.prototype.animate = () => { throw new Error("Fallo de movimiento simulado"); }; });
+        await page.goto("./");
+        if (input === "keyboard") {
+          await page.locator(".career-entry").focus();
+          await page.keyboard.press("Enter");
+        } else await page.locator(".career-entry__prompt").tap();
+        await expect(page.locator("html")).toHaveAttribute("data-career-stage", "timeline");
+        await expect(page.locator("html")).not.toHaveAttribute("data-career-deploying");
+        expect(await page.evaluate(() => scrollY)).toBe(0);
+        expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+        await expect(page.locator(".profile-hero__summary")).toBeInViewport();
+        if (input === "keyboard") await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+        if (mode === "unavailable") expect(blocked).toBe(true);
+        const trigger = page.getByRole("button", { name: /Arquitecta de software/ });
+        await trigger.tap();
+        await expect(page.locator('[data-contract="timeline-reader"]')).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(trigger).toBeFocused();
+      });
+    }
+  }
+
+  test.describe("escritorio en una columna", () => {
+    test.use({ hasTouch: false });
+    for (const height of [663, 918]) {
+      test(`el clic regresa al resumen a 913 × ${height}`, async ({ page }) => {
+        const width = 913;
+        await page.setViewportSize({ width, height });
+        await gotoTrajectory(page);
+        await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+        await expect(page.locator(".profile-hero__summary")).toBeInViewport();
+      });
+    }
+    for (const key of ["Enter", "Space"]) {
+      test(`${key} regresa al resumen y permite continuar por las acciones del perfil`, async ({ page }) => {
+        await page.setViewportSize({ width: 913, height: 663 });
+        await page.goto("./");
+        await page.locator(".career-entry").focus();
+        await page.keyboard.press(key);
+        await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+        await expect(page.locator(".profile-hero__summary")).toBeInViewport();
+        expect(await page.evaluate(() => scrollY)).toBe(0);
+        await page.keyboard.press("Tab");
+        await expect(page.getByRole("link", { name: "Leer CV web", exact: true })).toBeFocused();
+      });
+    }
+  });
+});
 
 test("un fallo de animación deja el Timeline abierto y utilizable", async ({ page }) => {
   await page.addInitScript(() => { Element.prototype.animate = () => { throw new Error("Fallo de movimiento simulado"); }; });
