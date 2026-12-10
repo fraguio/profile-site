@@ -10,6 +10,7 @@ import PageMetadata from "../components/PageMetadata.astro";
 import ProfileIcon from "../components/ProfileIcon.astro";
 import "../styles/interactive-experience.css";
 
+// F12: seguir una ficha hasta su fila sin abrir un Hito.
 const readPath = `${import.meta.env.BASE_URL}read/`;
 const pdfPath = `${import.meta.env.BASE_URL}cv/eduardo-nogueira-fraguio-cv.pdf`;
 const location = formattedLocation;
@@ -73,11 +74,15 @@ const structuredData = JSON.stringify({
   </head>
   <body>
     <div class="profile-frame">
+    <main class="interactive-experience">
     <header class="profile-navigation">
       <div class="profile-navigation__brand">
         <span class="profile-navigation__monogram" aria-hidden="true">{monogram}</span>
         <span class="profile-navigation__separator" aria-hidden="true"></span>
-        <span class="profile-navigation__name">{resume.basics.name}</span>
+        <span class="profile-navigation__identity">
+          <span class="profile-navigation__name">{resume.basics.name}</span>
+          <span class="profile-navigation__role">{resume.basics.label}</span>
+        </span>
       </div>
       <nav aria-label="Navegación del perfil">
         <a href={readPath}>CV web</a>
@@ -85,15 +90,14 @@ const structuredData = JSON.stringify({
         <a href={`mailto:${resume.basics.email}`}>Contacto</a>
       </nav>
     </header>
-    <main class="interactive-experience">
       <header class="profile-hero">
-        <h1>{resume.basics.name}</h1>
+        <h1 id="profile-heading" tabindex="-1">{resume.basics.name}</h1>
         <p class="profile-hero__role">{resume.basics.label}</p>
         <p class="profile-hero__summary">{resume.basics.summary}</p>
         <nav class="profile-hero__actions" aria-label="Acciones principales">
-          <a href={readPath}><ProfileIcon name="read" />Leer CV web</a>
-          <a href={pdfPath} download><ProfileIcon name="download" />Descargar CV PDF</a>
-          <a href={`mailto:${resume.basics.email}`}><ProfileIcon name="mail" />Contactar</a>
+          <a href={readPath}><ProfileIcon name="read" /><span class="profile-hero__action-full">Leer CV web</span><span class="profile-hero__action-compact">CV web</span></a>
+          <a href={pdfPath} download><ProfileIcon name="download" /><span class="profile-hero__action-full">Descargar CV PDF</span><span class="profile-hero__action-compact">CV PDF</span></a>
+          <a href={`mailto:${resume.basics.email}`}><ProfileIcon name="mail" /><span class="profile-hero__action-full">Contactar</span><span class="profile-hero__action-compact">Contacto</span></a>
         </nav>
         {location && <p class="profile-hero__location">{location}</p>}
         {timeline.length > 0 && (
@@ -116,9 +120,30 @@ const structuredData = JSON.stringify({
           <p><ProfileIcon name="reduced-motion" />Movimiento reducido compatible</p>
         </div>
       </header>
+      <button class="career-entry" type="button" aria-controls="timeline-rail" hidden>
+        <span class="career-entry__prompt">Explorar trayectoria<ProfileIcon name="timeline" /></span>
+        <span class="career-entry__grid" aria-hidden="true">
+          {timeline.filter((milestone) => milestone.category === "work").map((milestone) => (
+            <span class="career-entry__tile" data-entry-order={milestone.order} data-entry-title={milestone.title}>
+              <span class="milestone__node"></span>
+              <span class="milestone__period--compact">
+                {milestone.startDate.slice(0, 4)}{milestone.endDate
+                  ? milestone.startDate.slice(0, 4) !== milestone.endDate.slice(0, 4) && (
+                    <span class="milestone__period-end">{` – ${milestone.endDate.slice(0, 4)}`}</span>
+                  )
+                  : <span class="milestone__period-end"> – Actualidad</span>}
+              </span>
+              <span class="career-entry__label">
+                <span class="career-entry__title">{milestone.entryLabel}</span>
+                {milestone.entryProject && <span class="career-entry__project">{milestone.entryProject}</span>}
+              </span>
+            </span>
+          ))}
+        </span>
+      </button>
       {timeline.length > 0 && (
         <section class="timeline" aria-labelledby="timeline-heading">
-          <h2 id="timeline-heading">Trayectoria</h2>
+          <h2 id="timeline-heading" tabindex="-1">Trayectoria</h2>
           <fieldset class="timeline__filters" data-contract="timeline-filters" hidden>
             <legend>Filtrar trayectoria</legend>
             <div class="timeline__filter-options">
@@ -154,7 +179,7 @@ const structuredData = JSON.stringify({
               id="timeline-rail"
             >
               {timeline.map((milestone) => (
-                <li class="timeline__item" data-timeline-category={milestone.category}>
+                <li class="timeline__item" data-timeline-category={milestone.category} data-entry-order={milestone.order}>
                   <article class="milestone">
                     <div class="milestone__summary" data-contract="milestone-summary">
                       <span class="milestone__node" aria-hidden="true"></span>
@@ -168,7 +193,9 @@ const structuredData = JSON.stringify({
                       <div class="milestone__surface">
                         <div class="milestone__text">
                           <p class="milestone__category">{milestone.category === "work" ? "Experiencia" : milestone.category === "projects" ? "Proyecto" : milestone.categoryLabel}</p>
-                          {milestone.title && <h3>{milestone.title}</h3>}
+                          {milestone.title && <h3>{milestone.entryProject && milestone.title !== milestone.entryProject ? (
+                            <><span>{milestone.entryLabel}</span><span class="visually-hidden"> — </span><span class="milestone__project-title">{milestone.entryProject}</span></>
+                          ) : milestone.title}</h3>}
                           {milestone.entity && <p class="milestone__entity">{milestone.entity}</p>}
                         </div>
                         <span class="milestone__chevron" aria-hidden="true"><ProfileIcon name="chevron-right" /></span>

@@ -1,54 +1,59 @@
 export {};
 
-const root = document.documentElement;
-const timeline = document.querySelector<HTMLElement>(".timeline");
+const pageDocument = document;
+const root = pageDocument.documentElement;
+const state = root.dataset;
+const timeline = pageDocument.querySelector<HTMLElement>(".timeline");
 const fallback = timeline?.cloneNode(true);
+const entrance = pageDocument.querySelector<HTMLButtonElement>(".career-entry");
 let geometryFrame = 0;
 
 try {
-const filters = document.querySelector<HTMLFieldSetElement>(
+const filters = pageDocument.querySelector<HTMLFieldSetElement>(
   '[data-contract="timeline-filters"]',
 );
-const status = document.querySelector<HTMLElement>(
+const status = pageDocument.querySelector<HTMLElement>(
   '[data-contract="timeline-filter-status"]',
 );
-const rail = document.querySelector<HTMLOListElement>(
+const rail = pageDocument.querySelector<HTMLOListElement>(
   '[data-contract="timeline-rail"]',
 );
 
-if (filters && status && rail && document.documentElement.dataset.timelineState !== "fallback") {
-  const milestones = [...rail.querySelectorAll<HTMLElement>("[data-timeline-category]")];
-  const entries = milestones.map((item) => ({
+if (filters && status && rail && state.timelineState !== "fallback") {
+  const entries = [...rail.querySelectorAll<HTMLElement>("[data-timeline-category]")].map((item) => ({
     item,
     summary: item.querySelector<HTMLElement>('[data-contract="milestone-summary"]'),
     detail: item.querySelector<HTMLElement>('[data-contract="milestone-detail"]'),
-    metadata: document.createElement("div"),
-    trigger: document.createElement("button"),
+    metadata: pageDocument.createElement("div"),
+    trigger: pageDocument.createElement("button"),
   }));
 
   if (entries.length > 0 && entries.every(({ summary, detail }) => summary && detail)) {
     type Entry = typeof entries[number];
     const desktop = window.matchMedia("(min-width: 1024px)");
-    const hero = document.querySelector<HTMLElement>(".profile-hero");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const hero = pageDocument.querySelector<HTMLElement>(".profile-hero");
+    const cover = entrance?.closest<HTMLElement>(".interactive-experience");
     const experience = rail.parentElement!;
-    const reader = document.createElement("aside");
-    const readerArticle = document.createElement("article");
-    const readerHeader = document.createElement("header");
-    const readerFrame = document.createElement("div");
-    const readerBody = document.createElement("div");
-    const closeTemplate = document.querySelector<HTMLTemplateElement>('[data-contract="timeline-close-template"]')!;
+    // Prototipo F11: una región de lectura sustituye a la presentación en desktop.
+    const reader = pageDocument.createElement("section");
+    const readerArticle = pageDocument.createElement("article");
+    const readerHeader = pageDocument.createElement("header");
+    const readerFrame = pageDocument.createElement("div");
+    const readerBody = pageDocument.createElement("div");
+    const closeTemplate = pageDocument.querySelector<HTMLTemplateElement>('[data-contract="timeline-close-template"]')!;
     const closeButton = closeTemplate.content.querySelector("button")!.cloneNode(true) as HTMLButtonElement;
-    const railFrame = document.createElement("div");
+    const railFrame = pageDocument.createElement("div");
     railFrame.className = "timeline__rail-frame";
     rail.before(railFrame);
     railFrame.append(rail);
     const scrollers = [
-      { surface: rail, frame: railFrame, gradient: document.createElement("span") },
-      { surface: readerBody, frame: readerFrame, gradient: document.createElement("span") },
+      { surface: rail, frame: railFrame, gradient: pageDocument.createElement("span") },
+      { surface: readerBody, frame: readerFrame, gradient: pageDocument.createElement("span") },
     ];
     for (const { frame, gradient } of scrollers) {
       gradient.className = "timeline__scroll-gradient";
-      gradient.setAttribute("aria-hidden", "true");
+      gradient.ariaHidden = "true";
       gradient.hidden = true;
       frame.append(gradient);
     }
@@ -59,19 +64,18 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
     let selected: Entry | undefined;
 
     function updateDetailState() {
-      root.dataset.timelineDetailOpen = String(Boolean(selected));
+      state.timelineDetailOpen = String(Boolean(selected));
       reader.inert = !selected;
-      reader.setAttribute("aria-hidden", String(!selected));
+      reader.ariaHidden = String(!selected);
     }
 
     function updateGeometry() {
       geometryFrame = 0;
+      if (cover) {
+        cover.dataset.scrollable = String(desktop.matches && state.careerStage === "cover" && cover.scrollHeight > cover.clientHeight + 1);
+      }
       if (hero) {
         hero.dataset.scrollable = String(desktop.matches && hero.scrollHeight > hero.clientHeight + 1);
-      }
-      if (desktop.matches) {
-        const gap = parseFloat(getComputedStyle(timeline!).columnGap);
-        root.style.setProperty("--timeline-reader-space", `${reader.getBoundingClientRect().width + gap}px`);
       }
       for (const { surface, gradient } of scrollers) {
         const overflow = desktop.matches && surface.scrollHeight > surface.clientHeight + 1;
@@ -98,24 +102,27 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
     }
 
     reader.id = "timeline-detail";
+    reader.role = "region";
     reader.className = "timeline__reader";
     reader.dataset.contract = "timeline-reader";
     readerArticle.className = "timeline__reader-content";
     readerHeader.dataset.contract = "timeline-reader-header";
     readerFrame.className = "timeline__reader-frame";
     readerBody.dataset.contract = "timeline-reader-body";
-    readerBody.setAttribute("role", "region");
+    readerBody.role = "region";
     readerFrame.prepend(readerBody);
-    readerArticle.append(closeButton, readerHeader, readerFrame);
+    readerBody.append(readerHeader);
+    readerArticle.append(closeButton, readerFrame);
     reader.append(readerArticle);
 
     function placeDetail() {
-      const focused = document.activeElement;
+      const focused = pageDocument.activeElement;
       const returnToMilestone = !desktop.matches && (focused === readerBody || focused === rail);
-      reader.setAttribute("role", desktop.matches ? "complementary" : "region");
       readerBody.tabIndex = desktop.matches && selected ? 0 : -1;
       rail!.tabIndex = -1;
-      if (desktop.matches || !selected) {
+      if (desktop.matches) {
+        if (reader.parentElement !== timeline!.parentElement) timeline!.before(reader);
+      } else if (!selected) {
         if (reader.parentElement !== experience) experience.append(reader);
       } else {
         selected.trigger.after(reader);
@@ -131,16 +138,17 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
 
     function select(entry: Entry) {
       if (entry.item.hidden) return;
-      delete root.dataset.timelineFocusResting;
-      selected?.trigger.setAttribute("aria-pressed", "false");
+      delete state.timelineFocusResting;
+      if (selected) selected.trigger.ariaPressed = "false";
       selected = entry;
       reader.dataset.category = selected.item.dataset.timelineCategory;
-      selected.trigger.setAttribute("aria-pressed", "true");
-      reader.setAttribute("aria-label", `Detalle del hito: ${selected.trigger.getAttribute("aria-label")}`);
-      readerBody.setAttribute("aria-label", `Lectura del hito: ${selected.trigger.getAttribute("aria-label")}`);
+      selected.trigger.ariaPressed = "true";
+      const label = selected.trigger.ariaLabel;
+      reader.ariaLabel = `Detalle del hito: ${label}`;
+      readerBody.ariaLabel = `Lectura del hito: ${label}`;
       const metadata = selected.metadata.cloneNode(true);
       readerHeader.replaceChildren(...[...selected.trigger.children].map((child) => child.cloneNode(true)), metadata);
-      readerBody.replaceChildren(selected.detail!);
+      readerBody.replaceChildren(readerHeader, selected.detail!);
       placeDetail();
       readerBody.scrollTop = 0;
     }
@@ -148,11 +156,11 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
     function closeDetail() {
       if (!selected) return;
       const trigger = selected.trigger;
-      trigger.setAttribute("aria-pressed", "false");
+      trigger.ariaPressed = "false";
       selected = undefined;
       readerBody.tabIndex = -1;
       // Retiene el foco lógico sin señales causadas por el propio cierre.
-      root.dataset.timelineFocusResting = "idle";
+      state.timelineFocusResting = "idle";
       trigger.focus({ preventScroll: true });
       updateDetailState();
       scheduleGeometry();
@@ -163,10 +171,10 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
       trigger.type = "button";
       trigger.className = "milestone__trigger";
       trigger.dataset.contract = "milestone-trigger";
-      trigger.setAttribute("aria-pressed", "false");
+      trigger.ariaPressed = "false";
       trigger.setAttribute("aria-controls", reader.id);
-      trigger.setAttribute("aria-label", [...summary!.querySelectorAll(".milestone__category, h3, .milestone__entity, .milestone__period")]
-        .map((element) => element.textContent?.trim().replace(/\s+/g, " ")).join(", "));
+      trigger.ariaLabel = [...summary!.querySelectorAll(".milestone__category, h3, .milestone__entity, .milestone__period")]
+        .map((element) => element.textContent?.trim().replace(/\s+/g, " ")).join(", ");
       entry.metadata.className = "milestone__metadata";
       entry.metadata.append(...summary!.querySelectorAll(".milestone__period, .milestone__location, .milestone__role, .milestone__project-link"));
       trigger.append(...summary!.childNodes);
@@ -177,11 +185,62 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
       });
     }
 
+    // Cada ficha conserva la referencia a su Hito, incluso si hay otras categorías antes.
+    if (entrance && initialFilter.value === "work") {
+      entrance.hidden = false;
+      state.careerStage = "cover";
+      timeline!.inert = true;
+
+      let deploying = false;
+      entrance.addEventListener("click", async (event) => {
+        if (state.careerStage !== "cover" || deploying) return;
+        deploying = true;
+        const keyboard = event.detail === 0;
+        let returnToSummary = !desktop.matches;
+        const returnControl = new AbortController();
+        if (returnToSummary) {
+          const cancel = (event: Event) => returnControl.abort(event.type);
+          for (const type of ["wheel", "touchstart", "touchmove", "pointerdown", "keydown", "resize"]) {
+            window.addEventListener(type, cancel, { capture: true, passive: true, signal: returnControl.signal });
+          }
+        }
+        // El gesto se carga al solicitarlo para respetar el budget de JavaScript inicial.
+        let motion: typeof import("./career-deployment") | undefined;
+        try {
+          if (!reducedMotion.matches) motion = await import("./career-deployment");
+        } catch {
+          // Un fallo de carga conserva la exploración sin esperar un viaje.
+        }
+        returnToSummary &&= !desktop.matches;
+        const restoreFocus = keyboard && pageDocument.activeElement === entrance &&
+          (!returnControl.signal.aborted || returnControl.signal.reason === "resize");
+        if (motion && !reducedMotion.matches) {
+          try {
+            motion.openCareer(entrance, updateGeometry, restoreFocus, returnToSummary ? returnControl : undefined);
+            return;
+          } catch {
+            // Un fallo de movimiento conserva el contenido completo sin esperar un viaje.
+          }
+        }
+        entrance.hidden = true;
+        state.careerStage = "timeline";
+        delete state.careerDeploying;
+        timeline!.inert = false;
+        if (restoreFocus) {
+          pageDocument.getElementById(returnToSummary ? "profile-heading" : "timeline-heading")!.focus({ preventScroll: true });
+        }
+        // Sin viaje, una columna muestra directamente la identidad completa.
+        if (returnToSummary && !returnControl.signal.aborted) window.scrollTo({ top: 0, behavior: "instant" });
+        returnControl.abort();
+        updateGeometry();
+      });
+    }
+
     filters.addEventListener("click", (event) => {
       const filter = event.target;
       if (!(filter instanceof HTMLButtonElement) || filter.name !== "timeline-filter") return;
       for (const option of filters!.querySelectorAll<HTMLButtonElement>('button[name="timeline-filter"]')) {
-        option.setAttribute("aria-pressed", String(option === filter));
+        option.ariaPressed = String(option === filter);
       }
 
       const visible = entries.filter(({ item }) => {
@@ -199,6 +258,8 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
     placeDetail();
     updateGeometry();
     const resizeObserver = new ResizeObserver(scheduleGeometry);
+    if (cover) resizeObserver.observe(cover);
+    if (entrance) resizeObserver.observe(entrance);
     if (hero) {
       resizeObserver.observe(hero);
       for (const child of hero.children) resizeObserver.observe(child);
@@ -210,7 +271,7 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
     if (hero) contentObserver.observe(hero, { childList: true, characterData: true, subtree: true });
     contentObserver.observe(rail, { childList: true, characterData: true, subtree: true });
     contentObserver.observe(readerBody, { childList: true, characterData: true, subtree: true });
-    for (const surface of [hero, ...scrollers.map(({ surface }) => surface)]) {
+    for (const surface of [cover, hero, ...scrollers.map(({ surface }) => surface)]) {
       if (!surface) continue;
       let scrollIdleTimer = 0;
       surface.addEventListener("scroll", () => {
@@ -222,38 +283,46 @@ if (filters && status && rail && document.documentElement.dataset.timelineState 
       }, { passive: true });
     }
     window.addEventListener("resize", scheduleGeometry);
-    document.fonts.ready.then(scheduleGeometry);
-    document.fonts.addEventListener("loadingdone", scheduleGeometry);
+    pageDocument.fonts.ready.then(scheduleGeometry);
+    pageDocument.fonts.addEventListener("loadingdone", scheduleGeometry);
     desktop.addEventListener("change", placeDetail);
+    // El navegador puede retirar el foco de una acción oculta antes del evento del breakpoint.
+    cover?.addEventListener("focusout", ({ target, relatedTarget }) => {
+      if (!relatedTarget && !(target as Element).getClientRects().length) {
+        selected?.trigger.focus({ preventScroll: true });
+      }
+    });
     closeButton.addEventListener("click", closeDetail);
-    document.addEventListener("keydown", (event) => {
-      root.dataset.timelineInputModality = "keyboard";
+    pageDocument.addEventListener("keydown", (event) => {
+      state.timelineInputModality = "keyboard";
       if (event.key === "Escape" && selected) {
         event.preventDefault();
         closeDetail();
       } else if (event.key !== "Escape") {
-        delete root.dataset.timelineFocusResting;
+        delete state.timelineFocusResting;
       }
     });
-    document.addEventListener("pointerdown", () => {
-      root.dataset.timelineInputModality = "pointer";
-      delete root.dataset.timelineFocusResting;
+    pageDocument.addEventListener("pointerdown", () => {
+      state.timelineInputModality = "pointer";
+      delete state.timelineFocusResting;
     });
     function resumePointerFeedback() {
-      if (root.dataset.timelineFocusResting === "idle") root.dataset.timelineFocusResting = "pointer";
+      if (state.timelineFocusResting === "idle") state.timelineFocusResting = "pointer";
     }
-    document.addEventListener("pointermove", resumePointerFeedback, { passive: true });
-    document.addEventListener("wheel", resumePointerFeedback, { passive: true });
-    requestAnimationFrame(() => requestAnimationFrame(() => { root.dataset.timelineMotion = "ready"; }));
+    pageDocument.addEventListener("pointermove", resumePointerFeedback, { passive: true });
+    pageDocument.addEventListener("wheel", resumePointerFeedback, { passive: true });
   }
 }
-root.dataset.timelineState = root.classList.contains("timeline-enhanced") ? "ready" : "fallback";
+state.timelineState = root.classList.contains("timeline-enhanced") ? "ready" : "fallback";
 } catch {
   // Una inicialización incompleta nunca sustituye el documento accesible de origen.
   cancelAnimationFrame(geometryFrame);
+  pageDocument.querySelector('[data-contract="timeline-reader"]')?.remove();
   if (fallback) timeline?.replaceWith(fallback);
   root.classList.remove("timeline-enhanced");
-  delete root.dataset.timelineDetailOpen;
-  root.style.removeProperty("--timeline-reader-space");
-  root.dataset.timelineState = "fallback";
+  if (entrance) entrance.hidden = true;
+  delete state.careerStage;
+  delete state.careerDeploying;
+  delete state.timelineDetailOpen;
+  state.timelineState = "fallback";
 }

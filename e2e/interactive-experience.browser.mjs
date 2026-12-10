@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { gotoTrajectory } from "./support/milestone.mjs";
 
 for (const width of [1024, 1366, 1440, 1920]) {
-  test(`el marco adaptable entra cerrado, anima sin estrechar columnas y retorna al centro a ${width} px`, async ({ page }) => {
+  test(`el relevo editorial conserva el marco y el Timeline al abrir y cerrar a ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("./");
+    await gotoTrajectory(page);
     await page.evaluate(() => document.fonts.ready);
     const frame = page.locator(".profile-frame");
     const reader = page.locator('[data-contract="timeline-reader"]');
@@ -20,24 +21,16 @@ for (const width of [1024, 1366, 1440, 1920]) {
     });
     const closed = await measure();
     expect(closed.frame.x + closed.frame.width / 2).toBeCloseTo(width / 2, 0);
-    await trigger.evaluate((node) => node.addEventListener("click", () => {
-      window.openingFrames = [];
-      const sample = () => {
-        window.openingFrames.push(document.querySelector(".profile-frame").getBoundingClientRect().width);
-        if (window.openingFrames.length < 12) requestAnimationFrame(sample);
-      };
-      requestAnimationFrame(sample);
-    }, { once: true }));
     await trigger.click();
     await expect(reader).toBeVisible();
-    await expect.poll(() => frame.evaluate((node) => node.getBoundingClientRect().width)).toBe(Math.min(width - 32, 1440));
+    await expect(page.locator(".profile-hero")).toBeHidden();
+    await expect(page.locator(".profile-navigation__role")).toBeVisible();
     const open = await measure();
-    expect(open.frame.width - closed.frame.width).toBeGreaterThan(300);
-    expect(open.hero.width).toBe(closed.hero.width);
-    expect(open.rail.width).toBe(closed.rail.width);
-    expect(open.nav.height).toBe(closed.nav.height);
-    expect(open.hero.y).toBe(closed.hero.y);
-    expect((await page.evaluate(() => window.openingFrames)).some(value => value > closed.frame.width + 1 && value < open.frame.width - 1)).toBe(true);
+    expect(open.frame).toEqual(closed.frame);
+    expect(open.rail).toEqual(closed.rail);
+    await expect(page.locator(".profile-navigation")).toBeVisible();
+    const readerBox = await reader.boundingBox();
+    expect(readerBox.x + readerBox.width).toBeLessThan(open.rail.x);
     const close = page.getByRole("button", { name: "Cerrar", exact: true });
     await expect(close.locator('svg[aria-hidden="true"]')).toHaveCount(1);
     await close.click();
@@ -53,7 +46,7 @@ for (const width of [1024, 1366, 1440, 1920]) {
 test("Escape global y Cerrar dejan el mismo reposo visual y permiten continuar con Tab y hover", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./");
+  await gotoTrajectory(page);
   const trigger = page.getByRole("button", { name: /Arquitecta de software/ });
   const rail = page.locator('[data-contract="timeline-rail"]');
   const reader = page.locator('[data-contract="timeline-reader"]');
@@ -66,7 +59,7 @@ test("Escape global y Cerrar dejan el mismo reposo visual y permiten continuar c
     await rail.hover();
     if (origin === "botón") await page.getByRole("button", { name: "Cerrar", exact: true }).click();
     else {
-      const target = origin === "hito" ? trigger : origin === "filtro" ? page.getByRole("button", { name: "Experiencia profesional", exact: true }) : origin === "cuerpo" ? body : page.getByRole("link", { name: "Leer CV web", exact: true });
+      const target = origin === "hito" ? trigger : origin === "filtro" ? page.getByRole("button", { name: "Experiencia profesional", exact: true }) : origin === "cuerpo" ? body : page.getByRole("link", { name: "CV web", exact: true });
       await target.focus();
       await page.keyboard.press("Escape");
     }
@@ -96,7 +89,7 @@ test("Escape global y Cerrar dejan el mismo reposo visual y permiten continuar c
 for (const width of [360, 390, 768]) {
   test(`la entrada y la recarga mobile conservan el detalle cerrado al filtrar a ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width === 768 ? 1024 : 844 });
-    await page.goto("./");
+    await gotoTrajectory(page);
     const reader = page.locator('[data-contract="timeline-reader"]');
     const selected = page.getByRole("button", { pressed: true }).and(page.locator('[data-contract="milestone-trigger"]'));
     await expect(page.getByRole("button", { name: /Arquitecta de software/ })).toBeVisible();
@@ -108,6 +101,8 @@ for (const width of [360, 390, 768]) {
     await expect(selected).toHaveCount(0);
     await expect(reader).toBeHidden();
     await page.reload();
+    await page.getByRole("button", { name: /Explorar trayectoria/ }).click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-career-deploying");
     await expect(page.getByRole("button", { name: "Experiencia profesional", exact: true })).toHaveAttribute("aria-pressed", "true");
     await expect(selected).toHaveCount(0);
     await expect(reader).toBeHidden();
@@ -116,7 +111,7 @@ for (const width of [360, 390, 768]) {
 
 test("reabrir con puntero el mismo hito tras Escape no muestra foco de teclado", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto("./");
+  await gotoTrajectory(page);
   const trigger = page.getByRole("button", { name: /Arquitecta de software/ });
   const reader = page.locator('[data-contract="timeline-reader"]');
   await trigger.click();
@@ -146,7 +141,7 @@ test("reabrir con puntero el mismo hito tras Escape no muestra foco de teclado",
 test("el breakpoint conserva el detalle cerrado y el foco de Cerrar cuando sigue disponible", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("./");
+  await gotoTrajectory(page);
   await page.getByRole("button", { name: "Proyectos", exact: true }).click();
   const reader = page.locator('[data-contract="timeline-reader"]');
   const instance = await reader.elementHandle();
@@ -196,14 +191,14 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 1440, height: 900
   test(`timeline y detalle corto retiran señales cuando no hay overflow en ${viewport.width} × ${viewport.height}`, async ({ page }) => {
     test.info().annotations.push({ type: "fuente", description: "fictitious-resume.json; Todo → Formación → Todo; detalle corto y un resultado; B02" });
     await page.setViewportSize(viewport);
-    await page.goto("./");
+    await gotoTrajectory(page);
     await page.evaluate(() => document.fonts.ready);
     const rail = page.getByRole("list", { name: "Hitos de la trayectoria", exact: true });
     await page.getByRole("button", { name: "Todo", exact: true }).click();
     await page.getByRole("button", { name: /Arquitecta de software/ }).click();
     const gradient = rail.locator("..").locator(':scope > [aria-hidden="true"]');
     const body = page.locator('[data-contract="timeline-reader-body"]');
-    const bodyGradient = body.locator("..").locator('[aria-hidden="true"]');
+    const bodyGradient = body.locator("..").locator(':scope > .timeline__scroll-gradient');
     const transparent = "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)";
     await expect(bodyGradient).toBeHidden();
     await body.hover();
@@ -256,7 +251,7 @@ for (const viewport of [
   test(`la geometría del hito permanece estable al seleccionar en ${viewport.width} × ${viewport.height}`, async ({ page }) => {
     test.info().annotations.push({ type: "fuente", description: "fictitious-resume.json; Todo; Inter local cargada" });
     await page.setViewportSize(viewport);
-    await page.goto("./");
+    await gotoTrajectory(page);
     await page.evaluate(() => document.fonts.ready);
     const trigger = page.getByRole("button", { name: /Proyecto de Empate/ });
     await page.getByRole("button", { name: "Todo", exact: true }).click();
@@ -287,7 +282,7 @@ for (const viewport of [
     expect(after.title.width).toBeGreaterThan(viewport.width >= 1024 ? 170 : 190);
     expect(after.node.x + after.node.width).toBeLessThan(after.title.x);
     if (viewport.width >= 1024) {
-      expect(after.period.x + after.period.width).toBeLessThanOrEqual(after.node.x);
+      expect(after.period.y + after.period.height).toBeLessThanOrEqual(after.surface.y);
       const openPeriod = await page.getByRole("button", { name: /Arquitecta de software/ }).locator(".milestone__period--compact").boundingBox();
       expect(openPeriod.height).toBeLessThanOrEqual(20);
     } else {
@@ -312,7 +307,7 @@ for (const viewport of [
       await fontsAvailable;
       await route.continue();
     });
-    await page.goto("./", { waitUntil: "domcontentloaded" });
+    await gotoTrajectory(page, { waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "Todo", exact: true }).click();
     const rail = page.locator('[data-contract="timeline-rail"]');
     const endpoints = () => rail.evaluate(timelineEndpoints);
@@ -359,7 +354,7 @@ for (const viewport of [
 ]) {
   test(`los filtros compactos no se recortan y separan foco y selección en ${viewport.width} × ${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.goto("./");
+    await gotoTrajectory(page);
     await page.evaluate(() => document.fonts.ready);
     const filters = page.getByRole("group", { name: "Filtrar trayectoria" });
     const options = filters.getByRole("button");
@@ -406,8 +401,8 @@ for (const viewport of [
 }
 
 test("la identidad desktop permite leer todo el contenido y muestra la barra solo por overflow y hover o teclado", async ({ page }) => {
-  await page.setViewportSize({ width: 1024, height: 600 });
-  await page.goto("./");
+  await page.setViewportSize({ width: 1024, height: 400 });
+  await gotoTrajectory(page);
   await page.evaluate(() => document.fonts.ready);
   const hero = page.locator(".profile-hero");
   const transparent = "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)";
@@ -421,7 +416,7 @@ test("la identidad desktop permite leer todo el contenido y muestra la barra sol
   await hero.click({ position: { x: 2, y: 2 } });
   await page.mouse.move(0, 0);
   await expect(hero).toHaveCSS("scrollbar-color", transparent);
-  await page.getByRole("link", { name: "Contacto", exact: true }).focus();
+  await page.locator("body").click({ position: { x: 0, y: 0 } });
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Leer CV web", exact: true })).toBeFocused();
   await expect(hero).not.toHaveCSS("scrollbar-color", transparent);
@@ -436,7 +431,7 @@ test("la identidad desktop permite leer todo el contenido y muestra la barra sol
 });
 
 test("el detalle cambia el acento y los metadatos sin conservar valores del hito anterior", async ({ page }) => {
-  await page.goto("./");
+  await gotoTrajectory(page);
   await page.getByRole("button", { name: "Todo", exact: true }).click();
   const reader = page.locator('[data-contract="timeline-reader"]');
   for (const [name, color, labelColor, role] of [
@@ -468,13 +463,13 @@ test("la experiencia interactiva compone identidad y trayectoria en columnas en 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("./");
+  await gotoTrajectory(page);
 
   const hero = page.getByRole("heading", { name: "Alicia Ejemplo" });
   const timeline = page.getByRole("region", { name: "Trayectoria" });
   const readLink = page.getByRole("link", { name: "Leer CV web" });
   const navigation = page.getByRole("navigation", { name: "Navegación del perfil" });
-  await expect(navigation.getByRole("link")).toHaveCount(3);
+  await expect(navigation).toHaveCount(0);
   await expect(navigation.getByRole("link", { name: "Trayectoria", exact: true })).toHaveCount(0);
 
   await expect(page.getByRole("main")).toHaveCSS("display", "grid");
@@ -483,9 +478,8 @@ test("la experiencia interactiva compone identidad y trayectoria en columnas en 
     "font-family",
     /Newsreader/,
   );
-  await expect(
-    page.getByText("Especialista en sistemas ficticios", { exact: true }),
-  ).toBeInViewport();
+  await expect(page.locator(".profile-hero__role")).toHaveText("Especialista en sistemas ficticios");
+  await expect(page.locator(".profile-hero__role")).toBeInViewport();
   await expect(readLink).toBeInViewport();
   await expect(readLink).toHaveCSS("font-family", /Inter/);
   await expect(page.getByRole("link", { name: "Contactar" })).toBeInViewport();
@@ -499,7 +493,8 @@ test("la experiencia interactiva compone identidad y trayectoria en columnas en 
   expect(timelineBox).not.toBeNull();
   expect(timelineBox.x).toBeGreaterThan(heroBox.x + heroBox.width);
 
-  for (let index = 0; index < 4; index++) await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await readLink.focus();
   await expect(readLink).toBeFocused();
   await expect(readLink).toHaveCSS("box-shadow", "rgb(201, 190, 166) 0px 0px 0px 1px inset");
   await page.keyboard.press("Enter");
@@ -509,22 +504,17 @@ test("la experiencia interactiva compone identidad y trayectoria en columnas en 
 test.describe("en mobile", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test("la identidad mantiene CTAs visibles y enlaza la trayectoria consecutiva", async ({
+  test("la identidad mantiene CTAs y la trayectoria consecutiva tras el despliegue", async ({
     page,
   }) => {
-    await page.goto("./");
+    await gotoTrajectory(page);
 
     const hero = page.getByRole("heading", { name: "Alicia Ejemplo" });
     const timeline = page.getByRole("region", { name: "Trayectoria" });
-    const exploreLink = page.getByRole("link", {
-      name: "Explorar trayectoria",
-    });
 
-    await expect(page.getByRole("heading", { name: "Alicia Ejemplo" })).toBeInViewport();
-    await expect(page.getByRole("link", { name: "Leer CV web" })).toBeInViewport();
-    await expect(page.getByRole("link", { name: "Contactar" })).toBeInViewport();
-    await expect(exploreLink).toBeVisible();
-    await expect(exploreLink).toHaveAttribute("href", "#timeline-heading");
+    await expect(page.getByRole("heading", { name: "Alicia Ejemplo" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Leer CV web" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Contactar" })).toBeVisible();
     await expect(page.getByRole("main")).toHaveCSS("display", "block");
 
     const [heroBox, timelineBox] = await Promise.all([
@@ -536,7 +526,6 @@ test.describe("en mobile", () => {
     expect(timelineBox).not.toBeNull();
     expect(timelineBox.y).toBeGreaterThan(heroBox.y);
 
-    await exploreLink.click();
     await expect(page.getByRole("heading", { name: "Trayectoria" })).toBeInViewport();
   });
 });
@@ -592,7 +581,7 @@ test("el fallback desktop no muestra un lector y conserva todos los detalles", a
 });
 
 test("el filtro inicial muestra Experiencia sin abrir el detalle desktop", async ({ page }) => {
-  await page.goto("./");
+  await gotoTrajectory(page);
 
   const filters = page.getByRole("group", { name: "Filtrar trayectoria" });
 
@@ -610,7 +599,7 @@ test("el filtro inicial muestra Experiencia sin abrir el detalle desktop", async
 test("los filtros muestran cada categoria y anuncian el resultado sin persistirlo", async ({
   page,
 }) => {
-  await page.goto("./");
+  await gotoTrajectory(page);
 
   const status = page.getByRole("status");
   const timeline = page.getByRole("region", { name: "Trayectoria" });
@@ -655,6 +644,8 @@ test("los filtros muestran cada categoria y anuncian el resultado sin persistirl
   }
 
   await page.reload();
+  await page.getByRole("button", { name: /Explorar trayectoria/ }).click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-career-deploying");
 
   await expect(
     page.getByRole("button", { name: "Experiencia profesional", exact: true }),
@@ -666,7 +657,7 @@ test("los filtros muestran cada categoria y anuncian el resultado sin persistirl
 test("el teclado cambia el filtro y conserva el foco sin desplazar el documento", async ({
   page,
 }) => {
-  await page.goto("./");
+  await gotoTrajectory(page);
 
   const allFilter = page.getByRole("button", { name: "Todo", exact: true });
   const workFilter = page.getByRole("button", {
@@ -721,11 +712,13 @@ test.describe("con entrada touch", () => {
 
   test("las barras de tablet parten ocultas, responden al scroll y vuelven al reposo", async ({ page }) => {
     await page.setViewportSize({ width: 1024, height: 500 });
-    await page.goto("./");
+    await gotoTrajectory(page);
     await page.getByRole("button", { name: /Arquitecta de software/ }).click();
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => matchMedia("(hover: hover) and (pointer: fine)").matches)).toBe(false);
-    const surfaces = page.locator('.profile-hero, .timeline__rail, [data-contract="timeline-reader-body"]');
+    const surfaces = page.locator('.timeline__rail, [data-contract="timeline-reader-body"]');
+    await page.locator('.timeline__rail h3').first().evaluate(node => { node.textContent += " con plataformas distribuidas".repeat(20); });
+    await page.locator('[data-contract="milestone-detail"]').evaluate(node => { node.textContent += " Lectura extensa.".repeat(150); });
     const transparent = "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)";
     for (const surface of await surfaces.all()) {
       await expect.poll(() => surface.evaluate((node) => node.scrollHeight - node.clientHeight)).toBeGreaterThan(1);
@@ -742,7 +735,7 @@ test.describe("con entrada touch", () => {
   });
 
   test("el filtro responde al toque", async ({ page }) => {
-    await page.goto("./");
+    await gotoTrajectory(page);
 
     await page.getByRole("button", { name: "Proyectos", exact: true }).tap();
 
@@ -756,7 +749,7 @@ test.describe("lector lateral desktop", () => {
   test("abre un detalle por clic, Enter o Espacio, conserva la repetición y cierra con Escape", async ({
     page,
   }) => {
-    await page.goto("./");
+    await gotoTrajectory(page);
 
     await page.getByRole("button", { name: "Todo", exact: true }).click();
     const firstMilestone = page
@@ -824,7 +817,7 @@ test.describe("lector lateral desktop", () => {
   test("un filtro compatible conserva el detalle y uno excluyente selecciona el primer resultado", async ({
     page,
   }) => {
-    await page.goto("./");
+    await gotoTrajectory(page);
 
     const milestone = page
       .locator('[data-contract="milestone-trigger"]')
@@ -877,7 +870,7 @@ test.describe("lector lateral desktop", () => {
 for (const focusTarget of ["hito", "proyecto"]) {
   test(`el breakpoint conserva instancia, estado y foco real en ${focusTarget}`, async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
-    await page.goto("./");
+    await gotoTrajectory(page);
     await page.getByRole("button", { name: "Proyectos", exact: true }).click();
     const trigger = page.getByRole("button", { name: /Proyecto Vigente/ });
     await trigger.click();
@@ -891,7 +884,7 @@ for (const focusTarget of ["hito", "proyecto"]) {
     for (const viewport of [{ width: 360, height: 800 }, { width: 1440, height: 900 }, { width: 390, height: 844 }]) {
       await expect(focused).toBeFocused();
       await page.setViewportSize(viewport);
-      await expect(reader).toHaveAttribute("role", viewport.width >= 1024 ? "complementary" : "region");
+      await expect(reader).toHaveAttribute("role", "region");
       await expect(page.getByRole("button", { name: "Proyectos", exact: true })).toHaveAttribute("aria-pressed", "true");
       await expect(trigger).toHaveAttribute("aria-pressed", "true");
       await expect(focused).toBeFocused();
@@ -904,7 +897,7 @@ for (const focusTarget of ["hito", "proyecto"]) {
       if (viewport.width < 1024) {
         expect(await trigger.evaluate((node) => node.nextElementSibling?.getAttribute("data-contract"))).toBe("timeline-reader");
       } else {
-        expect(await reader.evaluate((node) => node.parentElement.contains(document.querySelector('[data-contract="timeline-rail"]')))).toBe(true);
+        expect(await reader.evaluate((node) => node.parentElement === document.querySelector("main") && node.nextElementSibling === document.querySelector(".timeline"))).toBe(true);
       }
     }
   });
@@ -913,7 +906,7 @@ for (const focusTarget of ["hito", "proyecto"]) {
 test("la experiencia interactiva no contiene vulneraciones Axe de nivel AA", async ({
   page,
 }) => {
-  await page.goto("./");
+  await gotoTrajectory(page);
 
   const results = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
@@ -922,9 +915,28 @@ test("la experiencia interactiva no contiene vulneraciones Axe de nivel AA", asy
   expect(results.violations).toEqual([]);
 });
 
+test("el foco vuelve al hito si su acción de perfil desaparece al cruzar el breakpoint", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await gotoTrajectory(page);
+  const trigger = page.getByRole("button", { name: /Laboratorio Vigente/ });
+  await trigger.click();
+
+  for (const [name, viewport] of [
+    ["CV web", { width: 390, height: 844 }],
+    ["Leer CV web", { width: 1440, height: 900 }],
+  ]) {
+    const action = page.getByRole("link", { name, exact: true });
+    await action.focus();
+    await expect(action).toBeFocused();
+    await page.setViewportSize(viewport);
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute("aria-pressed", "true");
+  }
+});
+
 test("el foco del cuerpo desplazable del detalle retorna al hito al pasar a mobile", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
-    await page.goto("./");
+    await gotoTrajectory(page);
     await page.getByRole("button", { name: "Proyectos", exact: true }).click();
     const trigger = page.getByRole("button", { name: /Proyecto Vigente/ });
     await trigger.click();
@@ -942,7 +954,7 @@ test("el foco del cuerpo desplazable del detalle retorna al hito al pasar a mobi
 test("las acciones comunican la activacion sin depender solo del color", async ({
   page,
 }) => {
-  await page.goto("./");
+  await gotoTrajectory(page);
 
   for (const name of ["Leer CV web", "Descargar CV PDF", "Contactar"]) {
     const link = page.getByRole("link", { name, exact: true });

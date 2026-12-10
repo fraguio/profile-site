@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { gotoTrajectory } from "./support/milestone.mjs";
 
 for (const width of [360, 390, 768]) {
   test.describe(`cierre táctil a ${width} px`, () => {
     test.use({ viewport: { width, height: width === 768 ? 1024 : 844 }, hasTouch: true });
 
     test("Cerrar y Escape retiran el detalle y devuelven el foco para continuar con Tab", async ({ page }) => {
-      await page.goto("./");
+      await gotoTrajectory(page);
       const trigger = page.getByRole("button", { name: /Hito con contenido largo/ });
       const next = page.getByRole("button", { name: /Otra lectura extensa/ });
       const reader = page.locator('[data-contract="timeline-reader"]');
@@ -39,7 +40,7 @@ for (const width of [360, 390]) {
     test.use({ viewport: { width, height: width === 360 ? 800 : 844 } });
 
     test("la cabecera compacta conserva fechas y el cuerpo aprovecha la anchura de lectura", async ({ page }) => {
-      await page.goto("./");
+      await gotoTrajectory(page);
       await page.getByRole("button", { name: /Hito con contenido largo/ }).click();
       const reader = page.getByRole("region", { name: /Detalle del hito:.*Hito con contenido largo/ });
       const header = reader.locator('[data-contract="timeline-reader-header"]');
@@ -64,7 +65,7 @@ for (const width of [360, 390]) {
     });
 
     test("el detalle se intercala tras el hito y permite leer contenido largo con scroll del documento", async ({ page }) => {
-      await page.goto("./");
+      await gotoTrajectory(page);
       const rail = page.locator('[data-contract="timeline-rail"]');
       const trigger = page.getByRole("button", { name: /Hito con contenido largo/ });
       const reader = page.locator('[data-contract="timeline-reader"]');
@@ -99,7 +100,7 @@ for (const width of [360, 390]) {
     });
 
     test("también coloca el detalle después del último hito visible", async ({ page }) => {
-      await page.goto("./");
+      await gotoTrajectory(page);
       const trigger = page.locator('[data-contract="milestone-trigger"]').last();
       await trigger.click();
       await expect(trigger).toBeFocused();

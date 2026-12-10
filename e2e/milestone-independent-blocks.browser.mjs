@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { gotoTrajectory } from "./support/milestone.mjs";
 import AxeBuilder from "@axe-core/playwright";
 import { openMilestone } from "./support/milestone.mjs";
 
@@ -8,7 +9,25 @@ for (const width of [1440, 360, 390]) {
 
     test("cliente y proyecto identifican la participación sin sustituir contratante ni rol", async ({ page }) => {
       await page.goto("./");
+      const tile = page.locator('.career-entry__tile[data-entry-title="Cliente Ficticio — Integración de canales y plataformas distribuidas"]');
+      await expect(tile.locator(".career-entry__title")).toHaveText("Cliente Ficticio");
+      await expect(tile.locator(".career-entry__project")).toHaveText("Integración de canales y plataformas distribuidas");
+      await expect(tile).not.toContainText("Contratante Ficticia");
+      const tileAlignment = await tile.evaluate((element) => {
+        const node = element.querySelector(".milestone__node").getBoundingClientRect();
+        const title = element.querySelector(".career-entry__title");
+        return node.top + node.height / 2 - title.getBoundingClientRect().top - parseFloat(getComputedStyle(title).lineHeight) / 2;
+      });
+      expect(Math.abs(tileAlignment)).toBeLessThan(0.5);
+      await gotoTrajectory(page);
       const trigger = page.getByRole("button", { name: /Cliente Ficticio — Integración de canales y plataformas distribuidas/ });
+      await expect(trigger.locator(".milestone__project-title")).toHaveCSS("display", "block");
+      const titleAlignment = await trigger.evaluate((element) => {
+        const node = element.querySelector(".milestone__node").getBoundingClientRect();
+        const title = element.querySelector("h3");
+        return node.top + node.height / 2 - title.getBoundingClientRect().top - parseFloat(getComputedStyle(title).lineHeight) / 2;
+      });
+      expect(Math.abs(titleAlignment)).toBeLessThan(0.5);
       await trigger.click();
       await expect(trigger).toHaveAttribute("aria-pressed", "true");
       await expect(trigger).toContainText("Contratante Ficticia");
@@ -23,8 +42,8 @@ for (const width of [1440, 360, 390]) {
     });
 
     test("el detalle limpia los datos ausentes y permite leer bloques sin prosa", async ({ page }) => {
-      await page.goto("./");
-      const detail = page.getByRole(width >= 1024 ? "complementary" : "region", { name: /^Detalle del hito:/ });
+      await gotoTrajectory(page);
+      const detail = page.getByRole("region", { name: /^Detalle del hito:/ });
       const open = (title) => openMilestone(page, title, "Space");
       await page.getByRole("button", { name: "Todo", exact: true }).click();
       await open("Proyecto con metadatos");

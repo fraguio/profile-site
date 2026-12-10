@@ -1,9 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { gotoTrajectory } from "./support/milestone.mjs";
 
 test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("./");
+  await gotoTrajectory(page);
   await page.getByRole("button", { name: /Hito con contenido largo/ }).click();
 });
 
@@ -13,7 +14,7 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 1440, height: 900
     await page.setViewportSize(viewport);
     const body = page.locator('[data-contract="timeline-reader-body"]');
     const frame = body.locator("..");
-    const gradient = frame.locator('[aria-hidden="true"]');
+    const gradient = frame.locator(':scope > .timeline__scroll-gradient');
     const transparent = "rgba(0, 0, 0, 0) rgba(0, 0, 0, 0)";
     await page.mouse.move(0, 0);
     await expect(body).toHaveCSS("scrollbar-color", transparent);
@@ -35,7 +36,7 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 1440, height: 900
     await expect(body).toBeFocused();
     await expect(body).toHaveCSS("scrollbar-color", transparent);
     await expect(frame).toHaveCSS("box-shadow", "none");
-    await page.locator('[data-contract="milestone-trigger"]').last().focus();
+    await page.getByRole("link", { name: "Contacto", exact: true }).focus();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Cerrar", exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
@@ -68,16 +69,15 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 1440, height: 900
     const body = page.getByRole("region", { name: /Lectura del hito:.*Hito con contenido largo/ });
     await expect(body).toHaveAttribute("tabindex", "0");
     const frame = body.locator("..");
-    for (const edge of ["top", "right", "bottom", "left"]) await expect(frame).toHaveCSS(`padding-${edge}`, "12px");
+    await expect(frame).toHaveCSS("padding", "0px");
     await expect(body).toHaveCSS("scrollbar-gutter", "stable");
-    await expect(reader).toHaveCSS("padding", "24px");
+    await expect(reader).toHaveCSS("padding-top", "92px");
     const headerBox = await header.boundingBox();
     const frameBox = await frame.boundingBox();
-    expect(headerBox.y + headerBox.height).toBeLessThanOrEqual(frameBox.y);
-    expect(await frame.evaluate((element) => element.contains(document.querySelector('[data-contract="timeline-reader-header"]')))).toBe(false);
+    expect(headerBox.y).toBe(frameBox.y);
+    expect(await body.evaluate((element) => element.contains(document.querySelector('[data-contract="timeline-reader-header"]')))).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
-    const lastTrigger = page.locator('[data-contract="milestone-trigger"]').last();
-    await lastTrigger.focus();
+    await page.getByRole("link", { name: "Contacto", exact: true }).focus();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Cerrar", exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
@@ -88,14 +88,16 @@ for (const viewport of [{ width: 1366, height: 768 }, { width: 1440, height: 900
     await page.keyboard.press("Control+End");
     await expect.poll(() => body.evaluate((element) => element.scrollHeight - element.clientHeight - element.scrollTop)).toBeLessThanOrEqual(1);
     await expect(body.getByText("Astro", { exact: true })).toBeInViewport();
-    expect(await header.boundingBox()).toEqual(headerBox);
+    expect((await header.boundingBox()).y).toBeLessThan(headerBox.y);
+    await expect(page.getByRole("button", { name: "Cerrar", exact: true })).toBeInViewport();
     await page.screenshot({ path: test.info().outputPath("desktop-reader.png"), fullPage: true });
   });
 }
 
-test("el lector mantiene fija su cabecera mientras desplaza el contenido largo", async ({
+test("el lector desplaza cabecera y cuerpo juntos y conserva la lectura al repetir selección o filtro compatible", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page
     .locator('[data-contract="milestone-trigger"]')
     .filter({ hasText: "Hito con contenido largo" })
@@ -115,7 +117,8 @@ test("el lector mantiene fija su cabecera mientras desplaza el contenido largo",
   await body.evaluate((element) => element.scrollTo({ top: element.scrollHeight }));
   await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
 
-  expect(await header.boundingBox()).toEqual(initialHeaderBox);
+  expect((await header.boundingBox()).y).toBeLessThan(initialHeaderBox.y);
+  await expect(page.getByRole("button", { name: "Cerrar", exact: true })).toBeInViewport();
 
   const detail = await body.locator('[data-contract="milestone-detail"]').elementHandle();
   const scrollTop = await body.evaluate((element) => element.scrollTop);
@@ -134,7 +137,7 @@ test("el lector mantiene fija su cabecera mientras desplaza el contenido largo",
   await expect(other).toBeFocused();
   await expect(reader).toContainText("Otra lectura extensa");
   await expect(body).toHaveAccessibleName(/Lectura del hito:.*Otra lectura extensa/);
-  await expect(body.locator("..").locator('[aria-hidden="true"]')).toBeVisible();
+  await expect(body.locator("..").locator(':scope > .timeline__scroll-gradient')).toBeVisible();
   expect(await body.evaluate((element) => element.scrollHeight)).toBeGreaterThan(
     await body.evaluate((element) => element.clientHeight),
   );
