@@ -12,6 +12,7 @@ type Deployment = {
     node: DOMRect;
     period: DOMRect;
     label: DOMRect;
+    visible: boolean;
   }>;
 };
 
@@ -52,19 +53,28 @@ export function openCareer(entrance: HTMLElement, updateGeometry: () => void, ke
 }
 
 function measureCareer(frame: HTMLElement, entrance: HTMLElement, rail: HTMLElement) {
+  const cover = entrance.closest<HTMLElement>(".interactive-experience")!;
+  const bounds = cover.getBoundingClientRect();
+  const top = Math.max(0, bounds.top + cover.clientTop);
+  const bottom = Math.min(innerHeight, bounds.top + cover.clientTop + cover.clientHeight);
+  const left = Math.max(0, bounds.left + cover.clientLeft);
+  const right = Math.min(innerWidth, bounds.left + cover.clientLeft + cover.clientWidth);
   const tiles = [...rail.querySelectorAll<HTMLElement>('[data-timeline-category="work"]')].map((item) => ({
     entry: { trigger: item.querySelector<HTMLButtonElement>(".milestone__trigger")! },
     tile: entrance.querySelector<HTMLElement>(`[data-entry-order="${item.dataset.entryOrder}"]`)!,
   }));
   return {
     frameBefore: frame.getBoundingClientRect(),
-    origins: tiles.map(({ entry, tile }) => ({
-      entry, tile,
-      box: tile.getBoundingClientRect(),
-      node: tile.querySelector<HTMLElement>(".milestone__node")!.getBoundingClientRect(),
-      period: tile.querySelector<HTMLElement>(".milestone__period--compact")!.getBoundingClientRect(),
-      label: tile.querySelector<HTMLElement>(".career-entry__label")!.getBoundingClientRect(),
-    })),
+    origins: tiles.map(({ entry, tile }) => {
+      const box = tile.getBoundingClientRect();
+      return {
+        entry, tile, box,
+        node: tile.querySelector<HTMLElement>(".milestone__node")!.getBoundingClientRect(),
+        period: tile.querySelector<HTMLElement>(".milestone__period--compact")!.getBoundingClientRect(),
+        label: tile.querySelector<HTMLElement>(".career-entry__label")!.getBoundingClientRect(),
+        visible: box.bottom > top && box.top < bottom && box.right > left && box.left < right,
+      };
+    }),
   };
 }
 
@@ -153,7 +163,7 @@ function deployCareer({ frame, frameBefore, origins, rail, timeline, hero }: Dep
     flightItems.className = "career-flight__items";
     flight.append(flightItems);
     const railBounds = rail.getBoundingClientRect();
-    const visibleOrigins = origins.filter(({ box }) => box.bottom > 0 && box.top < innerHeight);
+    const visibleOrigins = origins.filter(({ visible }) => visible);
     const coverLeft = Math.min(...origins.map(({ box }) => box.left));
     const coverRight = Math.max(...origins.map(({ box }) => box.right));
     const coverCenter = (coverLeft + coverRight) / 2;

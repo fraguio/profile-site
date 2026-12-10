@@ -53,7 +53,7 @@ if (filters && status && rail && state.timelineState !== "fallback") {
     ];
     for (const { frame, gradient } of scrollers) {
       gradient.className = "timeline__scroll-gradient";
-      gradient.setAttribute("aria-hidden", "true");
+      gradient.ariaHidden = "true";
       gradient.hidden = true;
       frame.append(gradient);
     }
@@ -139,7 +139,7 @@ if (filters && status && rail && state.timelineState !== "fallback") {
     function select(entry: Entry) {
       if (entry.item.hidden) return;
       delete state.timelineFocusResting;
-      selected?.trigger.setAttribute("aria-pressed", "false");
+      if (selected) selected.trigger.ariaPressed = "false";
       selected = entry;
       reader.dataset.category = selected.item.dataset.timelineCategory;
       selected.trigger.ariaPressed = "true";
@@ -173,8 +173,8 @@ if (filters && status && rail && state.timelineState !== "fallback") {
       trigger.dataset.contract = "milestone-trigger";
       trigger.ariaPressed = "false";
       trigger.setAttribute("aria-controls", reader.id);
-      trigger.setAttribute("aria-label", [...summary!.querySelectorAll(".milestone__category, h3, .milestone__entity, .milestone__period")]
-        .map((element) => element.textContent?.trim().replace(/\s+/g, " ")).join(", "));
+      trigger.ariaLabel = [...summary!.querySelectorAll(".milestone__category, h3, .milestone__entity, .milestone__period")]
+        .map((element) => element.textContent?.trim().replace(/\s+/g, " ")).join(", ");
       entry.metadata.className = "milestone__metadata";
       entry.metadata.append(...summary!.querySelectorAll(".milestone__period, .milestone__location, .milestone__role, .milestone__project-link"));
       trigger.append(...summary!.childNodes);
@@ -196,23 +196,28 @@ if (filters && status && rail && state.timelineState !== "fallback") {
         if (state.careerStage !== "cover" || deploying) return;
         deploying = true;
         const keyboard = event.detail === 0;
-        const returnToSummary = !desktop.matches;
+        let returnToSummary = !desktop.matches;
         const returnControl = new AbortController();
         if (returnToSummary) {
-          const cancel = () => returnControl.abort();
+          const cancel = (event: Event) => returnControl.abort(event.type);
           for (const type of ["wheel", "touchstart", "touchmove", "pointerdown", "keydown", "resize"]) {
             window.addEventListener(type, cancel, { capture: true, passive: true, signal: returnControl.signal });
           }
         }
-        const heading = pageDocument.querySelector<HTMLElement>("#timeline-heading")!;
         // El gesto se carga al solicitarlo para respetar el budget de JavaScript inicial.
-        if (!reducedMotion.matches) {
+        let motion: typeof import("./career-deployment") | undefined;
+        try {
+          if (!reducedMotion.matches) motion = await import("./career-deployment");
+        } catch {
+          // Un fallo de carga conserva la exploración sin esperar un viaje.
+        }
+        returnToSummary &&= !desktop.matches;
+        const restoreFocus = keyboard && pageDocument.activeElement === entrance &&
+          (!returnControl.signal.aborted || returnControl.signal.reason === "resize");
+        if (motion && !reducedMotion.matches) {
           try {
-            const motion = await import("./career-deployment");
-            if (!reducedMotion.matches) {
-              motion.openCareer(entrance, updateGeometry, keyboard, returnToSummary ? returnControl : undefined);
-              return;
-            }
+            motion.openCareer(entrance, updateGeometry, restoreFocus, returnToSummary ? returnControl : undefined);
+            return;
           } catch {
             // Un fallo de movimiento conserva el contenido completo sin esperar un viaje.
           }
@@ -221,8 +226,8 @@ if (filters && status && rail && state.timelineState !== "fallback") {
         state.careerStage = "timeline";
         delete state.careerDeploying;
         timeline!.inert = false;
-        if (keyboard && !returnControl.signal.aborted) {
-          (returnToSummary ? hero!.querySelector<HTMLElement>("h1")! : heading).focus({ preventScroll: true });
+        if (restoreFocus) {
+          pageDocument.getElementById(returnToSummary ? "profile-heading" : "timeline-heading")!.focus({ preventScroll: true });
         }
         // Sin viaje, una columna muestra directamente la identidad completa.
         if (returnToSummary && !returnControl.signal.aborted) window.scrollTo({ top: 0, behavior: "instant" });
@@ -235,7 +240,7 @@ if (filters && status && rail && state.timelineState !== "fallback") {
       const filter = event.target;
       if (!(filter instanceof HTMLButtonElement) || filter.name !== "timeline-filter") return;
       for (const option of filters!.querySelectorAll<HTMLButtonElement>('button[name="timeline-filter"]')) {
-        option.setAttribute("aria-pressed", String(option === filter));
+        option.ariaPressed = String(option === filter);
       }
 
       const visible = entries.filter(({ item }) => {

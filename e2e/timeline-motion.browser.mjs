@@ -46,6 +46,41 @@ test("la portada con mosaico muestra el foco del teclado en colores forzados", a
   }
 });
 
+for (const partiallyVisible of [false, true]) {
+  test(`el despliegue ${partiallyVisible ? "incluye las fichas parcialmente visibles" : "excluye las fichas ocultas"} en el borde de la portada`, async ({ page }) => {
+    await page.setViewportSize({ width: 1100, height: 300 });
+    await page.goto("./");
+    await expect(page.getByRole("button", { name: "Explorar trayectoria", exact: true })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator(".profile-hero__role").evaluate(node => {
+      node.textContent += " con plataformas distribuidas".repeat(15);
+    });
+    const position = await page.locator("main").evaluate((cover, partiallyVisible) => {
+      const bounds = cover.getBoundingClientRect();
+      const bottom = bounds.top + cover.clientTop + cover.clientHeight;
+      const tiles = [...cover.querySelectorAll(".career-entry__tile")];
+      // Colocar la fila a ambos lados del recorte, dentro del viewport.
+      cover.scrollTop += tiles[0].getBoundingClientRect().top - bottom - (partiallyVisible ? -4 : 4);
+      const prompt = cover.querySelector(".career-entry__prompt").getBoundingClientRect();
+      return {
+        x: prompt.left + prompt.width / 2,
+        y: prompt.top + prompt.height / 2,
+        top: tiles[0].getBoundingClientRect().top,
+        bottom,
+      };
+    }, partiallyVisible);
+    expect(position.top < position.bottom).toBe(partiallyVisible);
+    expect(position.top).toBeLessThan(300);
+
+    await page.mouse.click(position.x, position.y);
+
+    await expect(page.locator(".career-flight")).toHaveCount(1);
+    await page.evaluate(() => { for (const animation of document.getAnimations()) animation.pause(); });
+    expect(await page.locator('.career-flight__signal[data-part="node"]').count()).toBe(partiallyVisible ? 2 : 0);
+    await expect(page.locator('[data-contract="milestone-trigger"][aria-pressed="true"]')).toHaveCount(0);
+  });
+}
+
 for (const width of [1440, 390]) {
   test(`el mosaico es un solo control y despliega los mismos Hitos sin seleccionarlos a ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -381,6 +416,51 @@ test("un fallo al cargar el movimiento conserva la exploración y el lector", as
   await page.getByRole("button", { name: /Arquitecta de software/ }).click();
   await expect(page.locator('[data-contract="timeline-reader"]')).toBeVisible();
 });
+
+for (const [from, to, visitorIntervenes] of [[390, 1440, false], [1440, 390, false], [390, 1440, true]]) {
+  for (const unavailable of [false, true]) {
+    test(`el foco ${visitorIntervenes ? "respeta la navegación del visitante" : "llega a Trayectoria"} tras cambiar de ${from} a ${to} px durante la carga${unavailable ? " fallida" : ""} del movimiento`, async ({ page }) => {
+      await page.setViewportSize({ width: from, height: 844 });
+      let requested = false;
+      let release;
+      const loading = new Promise(resolve => { release = resolve; });
+      await page.route("**/career-deployment.*.js", async route => {
+        requested = true;
+        await loading;
+        if (unavailable) await route.abort();
+        else await route.continue();
+      });
+      try {
+        await page.goto("./");
+        await page.getByRole("button", { name: "Explorar trayectoria", exact: true }).press("Enter");
+        await expect.poll(() => requested).toBe(true);
+        const contact = page.getByRole("link", { name: "Contactar", exact: true });
+        if (visitorIntervenes) {
+          await page.keyboard.press("Shift+Tab");
+          await contact.focus();
+          await expect(contact).toBeFocused();
+        }
+        await page.setViewportSize({ width: to, height: 844 });
+        // Dejar que el resize cancele la vuelta antes de resolver la carga.
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        release();
+
+        await expect(page.locator("html")).toHaveAttribute("data-career-stage", "timeline");
+        await expect(page.locator("html")).not.toHaveAttribute("data-career-deploying");
+        const destination = visitorIntervenes ? contact : page.getByRole("heading", { name: "Trayectoria", exact: true });
+        await expect(destination).toBeFocused();
+        await expect(destination).toBeInViewport();
+        await expect(page.getByRole("button", { name: "Experiencia profesional", exact: true })).toHaveAttribute("aria-pressed", "true");
+        await expect(page.locator('[data-contract="milestone-trigger"][aria-pressed="true"]')).toHaveCount(0);
+        await page.waitForTimeout(400);
+        await expect(destination).toBeFocused();
+        await expect(destination).toBeInViewport();
+      } finally {
+        release();
+      }
+    });
+  }
+}
 
 test("cambiar el viewport durante el despliegue retira las capas y conserva el detalle cerrado", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
