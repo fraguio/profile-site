@@ -26,6 +26,26 @@ test.describe("portada con entrada touch", () => {
   });
 });
 
+test("la portada con mosaico muestra el foco del teclado en colores forzados", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("./");
+  const entrance = page.getByRole("button", { name: "Explorar trayectoria", exact: true });
+  await expect(entrance).toBeVisible();
+
+  for (const control of [
+    page.getByRole("link", { name: "Leer CV web", exact: true }),
+    page.getByRole("link", { name: "Descargar CV PDF", exact: true }),
+    page.getByRole("link", { name: "Contactar", exact: true }),
+    entrance,
+  ]) {
+    await page.keyboard.press("Tab");
+    await expect(control).toBeFocused();
+    await expect(control).not.toHaveCSS("outline-style", "none");
+    expect(await control.evaluate(node => parseFloat(getComputedStyle(node).outlineWidth))).toBeGreaterThan(0);
+  }
+});
+
 for (const width of [1440, 390]) {
   test(`el mosaico es un solo control y despliega los mismos Hitos sin seleccionarlos a ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -137,6 +157,51 @@ for (const width of [1440, 390]) {
 
 test.describe("resumen al terminar en una columna", () => {
   test.use({ hasTouch: true });
+
+  test("activar movimiento reducido durante el despliegue lleva a la presentación del perfil", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("./");
+    const entrance = page.getByRole("button", { name: "Explorar trayectoria", exact: true });
+    const trajectory = page.getByRole("heading", { name: "Trayectoria", exact: true, includeHidden: true });
+    await trajectory.evaluate(node => {
+      window.trajectoryReceivedFocus = false;
+      node.addEventListener("focus", () => { window.trajectoryReceivedFocus = true; });
+    });
+    await entrance.press("Enter");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    const identity = page.getByRole("heading", { level: 1 });
+    await expect(identity).toBeFocused();
+    await expect(identity).toBeInViewport();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.getByRole("button", { name: "Experiencia profesional", exact: true })).toBeVisible();
+    expect(await page.evaluate(() => window.trajectoryReceivedFocus)).toBe(false);
+  });
+
+  test("activar movimiento reducido durante la pausa muestra la presentación sin esperar la vuelta", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.clock.install({ time: new Date("2026-01-01T10:00:00Z") });
+    await page.goto("./");
+    const entrance = page.getByRole("button", { name: "Explorar trayectoria", exact: true });
+    await expect(entrance).toBeVisible();
+    // Pausar el reloj permite cambiar la preferencia antes del inicio de la vuelta.
+    await page.clock.pauseAt(new Date("2026-01-01T10:01:00Z"));
+    await entrance.press("Enter");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await page.evaluate(() => { for (const animation of document.getAnimations()) animation.finish(); });
+    await expect(page.getByRole("heading", { name: "Trayectoria", exact: true })).toBeFocused();
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    const identity = page.getByRole("heading", { level: 1 });
+    await expect(identity).toBeFocused();
+    await expect(identity).toBeInViewport();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  });
 
   for (const [width, height] of [[360, 800], [390, 844], [800, 360], [844, 390], [800, 1280], [900, 500], [900, 501], [960, 600]]) {
     test(`el toque espera la llegada y regresa al resumen a ${width} × ${height}`, async ({ page }) => {

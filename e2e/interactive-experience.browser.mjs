@@ -915,6 +915,25 @@ test("la experiencia interactiva no contiene vulneraciones Axe de nivel AA", asy
   expect(results.violations).toEqual([]);
 });
 
+test("el foco vuelve al hito si su acción de perfil desaparece al cruzar el breakpoint", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await gotoTrajectory(page);
+  const trigger = page.getByRole("button", { name: /Laboratorio Vigente/ });
+  await trigger.click();
+
+  for (const [name, viewport] of [
+    ["CV web", { width: 390, height: 844 }],
+    ["Leer CV web", { width: 1440, height: 900 }],
+  ]) {
+    const action = page.getByRole("link", { name, exact: true });
+    await action.focus();
+    await expect(action).toBeFocused();
+    await page.setViewportSize(viewport);
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute("aria-pressed", "true");
+  }
+});
+
 test("el foco del cuerpo desplazable del detalle retorna al hito al pasar a mobile", async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await gotoTrajectory(page);

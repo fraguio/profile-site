@@ -66,7 +66,7 @@ if (filters && status && rail && state.timelineState !== "fallback") {
     function updateDetailState() {
       state.timelineDetailOpen = String(Boolean(selected));
       reader.inert = !selected;
-      reader.setAttribute("aria-hidden", String(!selected));
+      reader.ariaHidden = String(!selected);
     }
 
     function updateGeometry() {
@@ -102,13 +102,14 @@ if (filters && status && rail && state.timelineState !== "fallback") {
     }
 
     reader.id = "timeline-detail";
+    reader.role = "region";
     reader.className = "timeline__reader";
     reader.dataset.contract = "timeline-reader";
     readerArticle.className = "timeline__reader-content";
     readerHeader.dataset.contract = "timeline-reader-header";
     readerFrame.className = "timeline__reader-frame";
     readerBody.dataset.contract = "timeline-reader-body";
-    readerBody.setAttribute("role", "region");
+    readerBody.role = "region";
     readerFrame.prepend(readerBody);
     readerBody.append(readerHeader);
     readerArticle.append(closeButton, readerFrame);
@@ -117,7 +118,6 @@ if (filters && status && rail && state.timelineState !== "fallback") {
     function placeDetail() {
       const focused = pageDocument.activeElement;
       const returnToMilestone = !desktop.matches && (focused === readerBody || focused === rail);
-      reader.setAttribute("role", "region");
       readerBody.tabIndex = desktop.matches && selected ? 0 : -1;
       rail!.tabIndex = -1;
       if (desktop.matches) {
@@ -144,8 +144,8 @@ if (filters && status && rail && state.timelineState !== "fallback") {
       reader.dataset.category = selected.item.dataset.timelineCategory;
       selected.trigger.ariaPressed = "true";
       const label = selected.trigger.ariaLabel;
-      reader.setAttribute("aria-label", `Detalle del hito: ${label}`);
-      readerBody.setAttribute("aria-label", `Lectura del hito: ${label}`);
+      reader.ariaLabel = `Detalle del hito: ${label}`;
+      readerBody.ariaLabel = `Lectura del hito: ${label}`;
       const metadata = selected.metadata.cloneNode(true);
       readerHeader.replaceChildren(...[...selected.trigger.children].map((child) => child.cloneNode(true)), metadata);
       readerBody.replaceChildren(readerHeader, selected.detail!);
@@ -281,6 +281,12 @@ if (filters && status && rail && state.timelineState !== "fallback") {
     pageDocument.fonts.ready.then(scheduleGeometry);
     pageDocument.fonts.addEventListener("loadingdone", scheduleGeometry);
     desktop.addEventListener("change", placeDetail);
+    // El navegador puede retirar el foco de una acción oculta antes del evento del breakpoint.
+    cover?.addEventListener("focusout", ({ target, relatedTarget }) => {
+      if (!relatedTarget && !(target as Element).getClientRects().length) {
+        selected?.trigger.focus({ preventScroll: true });
+      }
+    });
     closeButton.addEventListener("click", closeDetail);
     pageDocument.addEventListener("keydown", (event) => {
       state.timelineInputModality = "keyboard";

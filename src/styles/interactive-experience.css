@@ -1646,6 +1646,14 @@ input:focus-visible {
 .timeline-enhanced[data-career-stage="cover"] .profile-hero__actions svg { color: #758f9f; }
 .timeline-enhanced[data-career-stage="cover"] .profile-hero__actions a:is(:hover, :focus-visible) svg { color: #cbd5e1; }
 
+@media (forced-colors: active) {
+  .career-entry:focus-visible,
+  .timeline-enhanced[data-career-stage="cover"] .profile-hero__actions a:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
 @media (max-width: 480px) {
   .timeline-enhanced[data-career-stage="cover"] .profile-hero__actions {
     display: grid;

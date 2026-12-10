@@ -24,9 +24,6 @@ export function openCareer(entrance: HTMLElement, updateGeometry: () => void, ke
   const heading = document.querySelector<HTMLElement>("#timeline-heading")!;
   const frame = entrance.closest<HTMLElement>(".profile-frame")!;
   const origin = measureCareer(frame, entrance, rail);
-  if (returnControl) {
-    window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", () => returnControl.abort(), { signal: returnControl.signal });
-  }
   entrance.hidden = true;
   root.dataset.careerStage = "timeline";
   if (!window.matchMedia("(min-width: 1024px)").matches) {
@@ -37,10 +34,13 @@ export function openCareer(entrance: HTMLElement, updateGeometry: () => void, ke
   deployCareer({ frame, ...origin, rail, timeline, hero }, (arrived) => {
     delete root.dataset.careerDeploying;
     timeline.inert = false;
-    if (keyboard && !returnControl?.signal.aborted) heading.focus({ preventScroll: true });
+    const animateReturn = returnControl && arrived && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (keyboard && (!returnControl || (animateReturn && !returnControl.signal.aborted))) {
+      heading.focus({ preventScroll: true });
+    }
     updateGeometry();
     if (!returnControl) return;
-    if (arrived && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) returnToIdentity(returnControl, identity);
+    if (animateReturn) returnToIdentity(returnControl, identity);
     else {
       if (!returnControl.signal.aborted) {
         window.scrollTo({ top: 0, behavior: "instant" });
@@ -93,6 +93,11 @@ function returnToIdentity(control: AbortController, identity?: HTMLElement) {
     cleanup();
   };
   control.signal.addEventListener("abort", cancel, { once: true });
+  window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (event) => {
+    if (!event.matches) return;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    complete();
+  }, { signal: control.signal });
   // La pausa deja reconocer la llegada antes de recuperar el resumen.
   const returnTimer = window.setTimeout(() => {
     if (window.scrollY <= 1) { complete(); return; }
