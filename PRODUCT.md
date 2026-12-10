@@ -10,6 +10,8 @@ web
 
 Este documento recoge el contexto de producto confirmado por el titular para `fraguio/profile-site`. La [especificación maestra](docs/specifications/profile-site.md) gobierna los contratos generales; la [especificación de integración](docs/specifications/integracion-ui-experiencia-interactiva.md) desarrolla los de la Experiencia interactiva. [CONTEXT.md](CONTEXT.md) define el vocabulario canónico y [docs/adr/](docs/adr/) conserva las decisiones duraderas. Los detalles de comportamiento y presentación se consultan en esas fuentes.
 
+Durante la evolución visual, la aplicación que el titular puede probar en desktop y mobile, junto con sus decisiones más recientes, es la referencia vigente de presentación. El [brief de la Experiencia interactiva](.impeccable/surfaces/src-pages-index-astro.md) recoge su dirección. Las referencias históricas explican la procedencia; una diferencia con una captura o un documento anterior no constituye por sí sola una regresión. La documentación se actualiza al consolidar decisiones, cerrar un incremento o detectar una instrucción que esté provocando trabajo equivocado. Las medidas observadas son fotografías de una revisión, no restricciones permanentes.
+
 ## Usuarios
 
 - Audiencia primaria: profesionales de selección y responsables de contratación que evalúan la trayectoria y el encaje profesional de Eduardo Nogueira Fraguio.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T21:24:25.112Z",
+  "generatedAt": "2026-12-10T07:33:37.390Z",
   "title": "Sistema de diseño: perfil público profesional",
   "extensions": {
     "colorMeta": {
@@ -16,12 +16,20 @@
       "action-secondary": { "role": "neutral", "displayName": "Capa de acción secundaria", "tonalRamp": ["oklch(15% 0.02 240)", "oklch(27% 0.03 240)", "oklch(38% 0.04 240)", "oklch(49% 0.04 240)", "oklch(60% 0.04 240)", "oklch(72% 0.03 240)", "oklch(84% 0.02 240)", "oklch(95% 0.005 240)"] },
       "control": { "role": "neutral", "displayName": "Fondo de filtro", "tonalRamp": ["oklch(15% 0.02 236)", "oklch(27% 0.03 236)", "oklch(38% 0.04 236)", "oklch(49% 0.04 236)", "oklch(60% 0.04 236)", "oklch(72% 0.03 236)", "oklch(84% 0.02 236)", "oklch(95% 0.005 236)"] },
       "selected": { "role": "neutral", "displayName": "Fondo de Hito seleccionado", "tonalRamp": ["oklch(15% 0.02 237)", "oklch(27% 0.03 237)", "oklch(38% 0.04 237)", "oklch(49% 0.04 237)", "oklch(60% 0.04 237)", "oklch(72% 0.03 237)", "oklch(84% 0.02 237)", "oklch(95% 0.005 237)"] },
-      "reader": { "role": "neutral", "displayName": "Capa de detalle", "tonalRamp": ["oklch(15% 0.02 236)", "oklch(27% 0.03 236)", "oklch(38% 0.04 236)", "oklch(49% 0.04 236)", "oklch(60% 0.04 236)", "oklch(72% 0.03 236)", "oklch(84% 0.02 236)", "oklch(95% 0.005 236)"] },
       "skill": { "role": "neutral", "displayName": "Fondo de Habilidad asociada", "tonalRamp": ["oklch(15% 0.02 236)", "oklch(27% 0.03 236)", "oklch(38% 0.04 236)", "oklch(49% 0.04 236)", "oklch(60% 0.04 236)", "oklch(72% 0.03 236)", "oklch(84% 0.02 236)", "oklch(95% 0.005 236)"] },
       "action-hover": { "role": "neutral", "displayName": "Azul de hover", "tonalRamp": ["oklch(15% 0.02 241)", "oklch(27% 0.03 241)", "oklch(38% 0.04 241)", "oklch(49% 0.04 241)", "oklch(60% 0.04 241)", "oklch(72% 0.03 241)", "oklch(84% 0.02 241)", "oklch(95% 0.005 241)"] },
       "action-active": { "role": "neutral", "displayName": "Azul de pulsación", "tonalRamp": ["oklch(15% 0.02 239)", "oklch(27% 0.03 239)", "oklch(38% 0.04 239)", "oklch(49% 0.04 239)", "oklch(60% 0.04 239)", "oklch(72% 0.03 239)", "oklch(84% 0.02 239)", "oklch(95% 0.005 239)"] },
       "border": { "role": "neutral", "displayName": "Borde azul pizarra", "tonalRamp": ["oklch(15% 0.02 239)", "oklch(27% 0.03 239)", "oklch(38% 0.04 239)", "oklch(49% 0.04 239)", "oklch(60% 0.04 239)", "oklch(72% 0.03 239)", "oklch(84% 0.02 239)", "oklch(95% 0.005 239)"] },
       "control-border": { "role": "neutral", "displayName": "Borde de control", "tonalRamp": ["oklch(15% 0.02 241)", "oklch(27% 0.03 241)", "oklch(38% 0.04 241)", "oklch(49% 0.04 241)", "oklch(60% 0.04 241)", "oklch(72% 0.03 241)", "oklch(84% 0.02 241)", "oklch(95% 0.005 241)"] },
+      "filter-border-hover": { "role": "neutral", "displayName": "Borde de filtro en hover", "tonalRamp": ["oklch(15% 0.02 241)", "oklch(27% 0.03 241)", "oklch(38% 0.04 241)", "oklch(49% 0.04 241)", "oklch(60% 0.04 241)", "oklch(72% 0.03 241)", "oklch(84% 0.02 241)", "oklch(95% 0.005 241)"] },
+      "action-border-hover": { "role": "neutral", "displayName": "Borde de acción en hover", "tonalRamp": ["oklch(15% 0.02 239)", "oklch(27% 0.03 239)", "oklch(38% 0.04 239)", "oklch(49% 0.04 239)", "oklch(60% 0.04 239)", "oklch(72% 0.03 239)", "oklch(84% 0.02 239)", "oklch(95% 0.005 239)"] },
+      "close-border": { "role": "neutral", "displayName": "Borde de cierre", "tonalRamp": ["oklch(15% 0.02 237)", "oklch(27% 0.03 237)", "oklch(38% 0.04 237)", "oklch(49% 0.04 237)", "oklch(60% 0.04 237)", "oklch(72% 0.03 237)", "oklch(84% 0.02 237)", "oklch(95% 0.005 237)"] },
+      "project-node-border": { "role": "tertiary", "displayName": "Violeta del nodo sin seleccionar", "tonalRamp": ["oklch(15% 0.02 277)", "oklch(27% 0.05 277)", "oklch(38% 0.08 277)", "oklch(49% 0.11 277)", "oklch(60% 0.14 277)", "oklch(72% 0.14 277)", "oklch(84% 0.09 277)", "oklch(95% 0.02 277)"] },
+      "icon-linkedin": { "role": "secondary", "displayName": "Cian del icono de LinkedIn", "tonalRamp": ["oklch(15% 0.02 205)", "oklch(27% 0.04 205)", "oklch(38% 0.06 205)", "oklch(49% 0.08 205)", "oklch(60% 0.10 205)", "oklch(72% 0.10 205)", "oklch(84% 0.07 205)", "oklch(95% 0.02 205)"] },
+      "icon-web": { "role": "primary", "displayName": "Amarillo del icono web", "tonalRamp": ["oklch(15% 0.02 103)", "oklch(27% 0.04 103)", "oklch(38% 0.07 103)", "oklch(49% 0.10 103)", "oklch(60% 0.13 103)", "oklch(72% 0.14 103)", "oklch(84% 0.10 103)", "oklch(95% 0.02 103)"] },
+      "icon-action": { "role": "neutral", "displayName": "Azul grisáceo de icono secundario", "tonalRamp": ["oklch(15% 0.01 235)", "oklch(27% 0.02 235)", "oklch(38% 0.03 235)", "oklch(49% 0.04 235)", "oklch(60% 0.04 235)", "oklch(72% 0.03 235)", "oklch(84% 0.02 235)", "oklch(95% 0.005 235)"] },
+      "text-heading": { "role": "neutral", "displayName": "Blanco cálido de Trayectoria", "tonalRamp": ["oklch(15% 0.002 95)", "oklch(27% 0.004 95)", "oklch(38% 0.006 95)", "oklch(49% 0.008 95)", "oklch(60% 0.008 95)", "oklch(72% 0.006 95)", "oklch(84% 0.004 95)", "oklch(95% 0.002 95)"] },
+      "divider-mobile": { "role": "neutral", "displayName": "Pizarra del separador mobile", "tonalRamp": ["oklch(15% 0.005 155)", "oklch(27% 0.01 155)", "oklch(38% 0.015 155)", "oklch(49% 0.02 155)", "oklch(60% 0.02 155)", "oklch(72% 0.015 155)", "oklch(84% 0.01 155)", "oklch(95% 0.003 155)"] },
       "text": { "role": "neutral", "displayName": "Texto principal frío", "tonalRamp": ["oklch(15% 0.003 248)", "oklch(27% 0.008 248)", "oklch(38% 0.012 248)", "oklch(49% 0.015 248)", "oklch(60% 0.015 248)", "oklch(72% 0.012 248)", "oklch(84% 0.008 248)", "oklch(95% 0.004 248)"] },
       "text-body": { "role": "neutral", "displayName": "Texto de lectura", "tonalRamp": ["oklch(15% 0.005 256)", "oklch(27% 0.01 256)", "oklch(38% 0.02 256)", "oklch(49% 0.025 256)", "oklch(60% 0.025 256)", "oklch(72% 0.02 256)", "oklch(84% 0.015 256)", "oklch(95% 0.005 256)"] },
       "text-label": { "role": "neutral", "displayName": "Texto de etiqueta", "tonalRamp": ["oklch(15% 0.005 253)", "oklch(27% 0.01 253)", "oklch(38% 0.02 253)", "oklch(49% 0.025 253)", "oklch(60% 0.025 253)", "oklch(72% 0.02 253)", "oklch(84% 0.015 253)", "oklch(95% 0.005 253)"] },
@@ -32,11 +40,11 @@
       "read-text": { "role": "neutral", "displayName": "Tinta documental", "tonalRamp": ["oklch(15% 0 0)", "oklch(27% 0 0)", "oklch(38% 0 0)", "oklch(49% 0 0)", "oklch(60% 0 0)", "oklch(72% 0 0)", "oklch(84% 0 0)", "oklch(95% 0 0)"] }
     },
     "typographyMeta": {
-      "display": { "displayName": "Firma serif", "purpose": "Nombre de la identidad; reducción responsive descrita en .impeccable/design-full.md, sección Typography." },
-      "headline": { "displayName": "Encabezado de trayectoria", "purpose": "Título visible en mobile y sin mejora interactiva; tamaño fluido descrito en .impeccable/design-full.md, sección Typography." },
-      "title": { "displayName": "Título de Hito", "purpose": "Superficie seleccionable; Proyectos usa peso 600." },
-      "title-detail": { "displayName": "Título de detalle", "purpose": "Cabecera de la región lateral desktop." },
-      "body": { "displayName": "Prosa curricular", "purpose": "Resumen de identidad y párrafos del detalle." },
+      "display": { "displayName": "Firma serif", "purpose": "Base del nombre; portada, identidad desplegada y firma de navegación descritas en .impeccable/design-full.md, sección Typography." },
+      "headline": { "displayName": "Encabezado de trayectoria", "purpose": "Encabezado visible; desktop mejorado usa 18px y la base sin mejora conserva tamaño fluido." },
+      "title": { "displayName": "Título de Hito", "purpose": "Base del Hito seleccionable; desktop mejorado usa 15px y 21.75px de altura de línea. Proyectos usa peso 600." },
+      "title-detail": { "displayName": "Título de detalle", "purpose": "Cabecera desplazable junto con el cuerpo del detalle desktop." },
+      "body": { "displayName": "Prosa curricular", "purpose": "Prosa base; variantes desktop de resumen y detalle descritas en .impeccable/design-full.md, sección Typography." },
       "label": { "displayName": "Etiqueta de control", "purpose": "Filtros compactos; las Habilidades asociadas usan altura de línea de 20px." },
       "category": { "displayName": "Categoría del Hito", "purpose": "Etiqueta en mayúsculas sobre el título seleccionable." },
       "read-body": { "displayName": "Lectura documental", "purpose": "CV web; tamaño y jerarquía nativos del navegador. Impresión definida en .impeccable/design-full.md, secciones Typography y Layout." }
@@ -51,15 +59,19 @@
       { "name": "action-active", "value": "inset 0 0 0 2px #94a3b8", "purpose": "Pulsación de las acciones de identidad." }
     ],
     "motion": [
-      { "name": "timeline-motion-duration", "value": "550ms", "purpose": "Apertura y cierre coordinados del marco y detalle desktop; sin transición con movimiento reducido." },
-      { "name": "timeline-motion-easing", "value": "cubic-bezier(.22, .8, .24, 1)", "purpose": "Curva de anchura del marco, separación de navegación y desplazamiento lateral del detalle." },
-      { "name": "reader-opacity-duration", "value": "350ms", "purpose": "Cambio de opacidad del detalle desktop; sin transición con movimiento reducido." },
+      { "name": "career-deployment-duration", "value": "2520ms", "purpose": "Duración observada del despliegue mosaico → Timeline; el brief mantiene pendiente su evaluación final." },
+      { "name": "career-departure-easing", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Curva observada de salida de las fichas; no es una transición del lector." },
+      { "name": "career-arrival-easing", "value": "cubic-bezier(0.65, 0, 0.35, 1)", "purpose": "Curva observada de llegada de fichas y marco." },
+      { "name": "career-return-delay", "value": "180ms", "purpose": "Pausa previa al regreso cancelable al resumen en una columna." },
+      { "name": "hover-duration", "value": "150ms", "purpose": "Fade de borde y fondo compartido por mosaico e Hito, solo con hover y puntero fino; sin transición con movimiento reducido." },
+      { "name": "hover-easing", "value": "ease-in-out", "purpose": "Entrada y salida del hover compartido." },
       { "name": "scroll-idle-delay", "value": "700ms", "purpose": "Espera sin scroll para ocultar la barra con entrada sin hover; es un temporizador de estado, no una animación." }
     ],
     "breakpoints": [
       { "name": "compact-max", "value": "30rem" },
       { "name": "desktop-min", "value": "1024px" },
-      { "name": "display-full-min", "value": "1280px" }
+      { "name": "desktop-tight-max", "value": "1151px" },
+      { "name": "cover-short-max-height", "value": "700px" }
     ]
   },
   "components": [
@@ -67,7 +79,7 @@
       "name": "Acción principal",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Leer CV web: excepción dorada contenida. El destino del ejemplo es un ancla de demostración.",
+      "description": "Leer CV web en la identidad completa o sin mejora; la portada usa su variante neutra. Destino de demostración.",
       "html": "<a class=\"ds-button-primary\" href=\"#cv-web\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z\"/></svg>Leer CV web</a>",
       "css": ".ds-button-primary{display:inline-flex;align-items:center;gap:.625rem;min-height:2.5rem;padding:0 1rem;border:1px solid var(--work-color,#e0b354);border-radius:.75rem;background:#0c1e28;color:var(--work-color,#e0b354);font-family:Inter,Arial,sans-serif;font-size:.8125rem;font-weight:600;line-height:16px;text-decoration:none}.ds-button-primary svg{width:1rem;height:1rem;flex-shrink:0}.ds-button-primary:hover{background:#122938}.ds-button-primary:active{background:#183547;border-color:#94a3b8;box-shadow:inset 0 0 0 2px #94a3b8}.ds-button-primary:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #c9bea6}"
     },
@@ -75,7 +87,7 @@
       "name": "Acción secundaria",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Tratamiento compartido de descarga y contacto, aquí con el SVG de descarga y destino de demostración.",
+      "description": "Tratamiento base de descarga y contacto; destino de demostración. La portada conserva su variante sin borde ni fondo.",
       "html": "<a class=\"ds-button-secondary\" href=\"#cv-pdf\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3\"/></svg>Descargar CV PDF</a>",
       "css": ".ds-button-secondary{display:inline-flex;align-items:center;gap:.625rem;min-height:2.5rem;padding:0 1rem;border:1px solid #162e3d;border-radius:.75rem;background:rgb(12 31 43 / 60%);color:#cbd5e1;font-family:Inter,Arial,sans-serif;font-size:.8125rem;font-weight:400;line-height:1.5;text-decoration:none}.ds-button-secondary svg{width:1rem;height:1rem;flex-shrink:0;color:#758f9f}.ds-button-secondary:hover{border-color:#22445a;background:#122938}.ds-button-secondary:active{background:#183547;border-color:#94a3b8;box-shadow:inset 0 0 0 2px #94a3b8}.ds-button-secondary:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #c9bea6}"
     },
@@ -83,7 +95,7 @@
       "name": "Cerrar detalle",
       "kind": "button",
       "refersTo": "button-close",
-      "description": "Control de cierre con etiqueta explícita y SVG; el ejemplo muestra sus estados visuales.",
+      "description": "Control base de cierre con etiqueta y SVG. Desktop aumenta su altura mínima a 32px.",
       "html": "<button class=\"ds-close\" type=\"button\">Cerrar<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6L6 18 M6 6l12 12\"/></svg></button>",
       "css": ".ds-close{display:inline-flex;align-items:center;gap:8px;min-height:28px;padding:4px 8px;border:1px solid #284b60;border-radius:8px;background:#122938;color:#e2e8f0;font-family:Inter,Arial,sans-serif;font-size:12px;font-weight:400;line-height:1.5;cursor:pointer}.ds-close svg{width:16px;height:16px;flex:0 0 16px}.ds-close:hover{background:#1b3b50}.ds-close:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #c9bea6}"
     },
@@ -91,7 +103,7 @@
       "name": "Filtros de categoría",
       "kind": "button",
       "refersTo": "filter",
-      "description": "Grupo compacto con Experiencia seleccionada; muestra variantes mediante aria-pressed, sin lógica de filtrado en el panel.",
+      "description": "Estados de filtro con Experiencia seleccionada; la muestra no ejecuta filtrado ni reproduce la rejilla desktop.",
       "html": "<div class=\"ds-filters\" role=\"group\" aria-label=\"Filtrar trayectoria\"><button class=\"ds-filter\" type=\"button\" aria-pressed=\"false\" value=\"all\">Todo</button><button class=\"ds-filter\" type=\"button\" aria-pressed=\"true\" value=\"work\">Experiencia</button><button class=\"ds-filter\" type=\"button\" aria-pressed=\"false\" value=\"education\">Formación</button><button class=\"ds-filter\" type=\"button\" aria-pressed=\"false\" value=\"projects\">Proyectos</button></div>",
       "css": ".ds-filters{display:flex;flex-wrap:wrap;gap:8px}.ds-filter{display:inline-flex;align-items:center;padding:4px 12px;border:1px solid #1a384b;border-radius:6px;background:#0c1f2a;color:#cbd5e1;font-family:Inter,Arial,sans-serif;font-size:12.5px;font-weight:500;line-height:1.5;cursor:pointer}.ds-filter[value=work]{--filter-color:var(--work-color,#e0b354)}.ds-filter[value=education]{--filter-color:var(--education-color,#2dd4bf)}.ds-filter[value=projects]{--filter-color:var(--project-color,#818cf8)}.ds-filter[aria-pressed=false]:hover{border-color:#224962;color:#fff}.ds-filter[aria-pressed=true]{border-color:var(--filter-color,#cbd5e1);background:var(--filter-color,#cbd5e1);color:#07131a;box-shadow:0 1px 2px rgb(0 0 0 / 5%)}.ds-filter:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #c9bea6}.ds-filter[aria-pressed=true]:focus-visible{box-shadow:inset 0 0 0 1px #07131a}"
     },
@@ -99,7 +111,7 @@
       "name": "Habilidad asociada",
       "kind": "chip",
       "refersTo": "skill-tag",
-      "description": "Etiqueta de lista no interactiva. El texto del ejemplo nombra el patrón, no una capacidad curricular del titular.",
+      "description": "Etiqueta de lista no interactiva. El texto nombra el patrón, no una capacidad curricular del titular.",
       "html": "<ul class=\"ds-skills\"><li class=\"ds-skill\">Habilidad asociada</li></ul>",
       "css": ".ds-skills{display:flex;flex-wrap:wrap;gap:.5rem;margin:0;padding:0;list-style:none}.ds-skill{padding:4px 12px;border:1px solid #1a384b;border-radius:4px;background:#0f2430;color:#e2e8f0;font-family:Inter,Arial,sans-serif;font-size:12.5px;font-weight:500;line-height:20px}"
     },
@@ -107,25 +119,25 @@
       "name": "Navegación del perfil",
       "kind": "nav",
       "refersTo": "navigation-link",
-      "description": "Enlaces neutros de la franja superior desktop. Los destinos del ejemplo son anclas de demostración.",
+      "description": "Acciones neutras de la franja compacta desktop mientras se lee un Hito. Destinos de demostración.",
       "html": "<nav class=\"ds-nav\" aria-label=\"Navegación del perfil\"><a class=\"ds-nav-link\" href=\"#cv-web\">CV web</a><a class=\"ds-nav-link\" href=\"#cv-pdf\">CV PDF</a><a class=\"ds-nav-link\" href=\"#contacto\">Contacto</a></nav>",
-      "css": ".ds-nav{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;font-family:Inter,Arial,sans-serif;font-size:.875rem;font-weight:500;line-height:20px}.ds-nav-link{display:inline-flex;align-items:center;min-height:2.5rem;padding:.5rem .75rem;border-radius:.5rem;color:#7c97a8;text-decoration:none}.ds-nav-link:hover{color:#e2e8f0}.ds-nav-link:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #c9bea6}"
+      "css": ".ds-nav{display:flex;flex-wrap:wrap;gap:4px;font-family:Inter,Arial,sans-serif;font-size:12.5px;font-weight:500;line-height:20px}.ds-nav-link{display:inline-flex;align-items:center;min-height:2.5rem;padding:.5rem 8px;border-radius:.5rem;color:#7c97a8;text-decoration:none}.ds-nav-link:hover{color:#e2e8f0}.ds-nav-link:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #c9bea6}"
     },
     {
-      "name": "Hito seleccionable",
+      "name": "Hito seleccionable desktop",
       "kind": "custom",
       "refersTo": "milestone",
-      "description": "Patrón distintivo de periodo, nodo y superficie. Texto y fechas de demostración; selección visual sin lógica de apertura.",
-      "html": "<button class=\"ds-milestone\" type=\"button\" aria-pressed=\"true\" aria-label=\"Experiencia: título del Hito, entidad, 2024 a actualidad\"><span class=\"ds-period\">2024<span class=\"ds-period-end\"> – Actualidad</span></span><span class=\"ds-node\" aria-hidden=\"true\"></span><span class=\"ds-milestone-surface\"><span class=\"ds-milestone-text\"><span class=\"ds-category\">Experiencia</span><span class=\"ds-milestone-title\">Título del Hito</span><span class=\"ds-entity\">Entidad</span></span><span class=\"ds-chevron\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18l6-6-6-6\"/></svg></span></span></button>",
-      "css": ".ds-milestone{--category-color:var(--work-color,#e0b354);position:relative;display:grid;grid-template-columns:110px 24px minmax(0,1fr);align-items:center;gap:0 12px;width:100%;padding:6px;border:0;border-radius:12px;background:transparent;color:#f1f5f9;font-family:Inter,Arial,sans-serif;font-size:14.5px;line-height:1.6;text-align:left}.ds-period{grid-column:1;grid-row:1;color:#e2e8f0;font-size:13px;font-weight:500;line-height:1.25;text-align:right;white-space:nowrap}.ds-period-end{color:#94a3b8;font-weight:400}.ds-node{grid-column:2;grid-row:1;justify-self:center;width:20px;height:20px;box-sizing:border-box;border:2px solid rgb(224 179 84 / 70%);border-radius:50%;background:#07131a;box-shadow:0 0 0 2px #07131a}.ds-node:after{display:block;width:8px;height:8px;margin:4px;border-radius:50%;background:var(--category-color);content:''}.ds-milestone-surface{grid-column:3;grid-row:1;display:flex;align-items:center;gap:8px;min-width:0;padding:12px;border:1px solid transparent;border-radius:12px}.ds-milestone-text{flex:1;min-width:0;overflow-wrap:anywhere}.ds-category{display:block;color:#f5c667;font-size:11px;font-weight:700;line-height:1.5;letter-spacing:.05em;text-transform:uppercase}.ds-milestone-title{display:block;margin:4px 0 0;font-size:15.5px;font-weight:500;line-height:1.375}.ds-entity{display:block;margin:4px 0 0;color:#cbd5e1;font-size:13px;line-height:1.5}.ds-chevron{display:block;flex:0 0 16px;visibility:hidden;color:var(--category-color)}.ds-chevron svg{display:block;width:16px;height:16px}.ds-milestone[aria-pressed=true] .ds-milestone-surface{border-color:var(--category-color);background:#0b1c26}.ds-milestone[aria-pressed=true] .ds-milestone-title{color:#fff}.ds-milestone[aria-pressed=true] .ds-chevron{visibility:visible}.ds-milestone[aria-pressed=true] .ds-node{border-color:var(--category-color);background:var(--category-color);box-shadow:0 0 0 4px color-mix(in srgb,var(--category-color) 25%,transparent),0 0 10px color-mix(in srgb,var(--category-color) 40%,transparent)}.ds-milestone[aria-pressed=true] .ds-node:after{background:#fff}.ds-milestone[aria-pressed=false]:hover .ds-milestone-surface{border-color:#162d3a;background:rgb(12 30 40 / 50%)}.ds-milestone:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #c9bea6}@media(max-width:1023px){.ds-milestone{grid-template-columns:24px minmax(0,1fr);gap:4px 12px}.ds-period{grid-column:2;color:#cbd5e1;text-align:left}.ds-node{grid-column:1;grid-row:2}.ds-milestone-surface{grid-column:2;grid-row:2}}"
+      "description": "Periodo encima y nodo junto al título en la columna compacta actual. Selección visual; contenido de demostración y sin lógica de apertura.",
+      "html": "<button class=\"ds-milestone\" type=\"button\" aria-pressed=\"true\" aria-label=\"Experiencia: título del Hito, entidad, 2024 a actualidad\"><span class=\"ds-period\">2024<span class=\"ds-period-end\"> – Actualidad</span></span><span class=\"ds-node\" aria-hidden=\"true\"></span><span class=\"ds-milestone-surface\"><span class=\"ds-milestone-text\"><span class=\"ds-category\">Experiencia</span><span class=\"ds-milestone-title\">Título del Hito</span><span class=\"ds-entity\">Entidad</span></span></span></button>",
+      "css": ".ds-milestone{--category-color:var(--work-color,#e0b354);position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start;gap:4px 8px;width:100%;padding:6px 4px;border:0;border-radius:12px;background:transparent;color:#f1f5f9;font-family:Inter,Arial,sans-serif;font-size:14.5px;line-height:1.6;text-align:left;cursor:pointer}.ds-period{grid-column:2;grid-row:1;padding-left:12px;color:#e2e8f0;font-size:13px;font-weight:500;line-height:1.25;white-space:nowrap;font-variant-numeric:tabular-nums}.ds-period-end{color:#94a3b8;font-weight:400}.ds-node{grid-column:1;grid-row:2;justify-self:center;align-self:start;margin-top:32.375px;width:20px;height:20px;box-sizing:border-box;border:2px solid rgb(224 179 84 / 70%);border-radius:50%;background:#07131a;box-shadow:0 0 0 2px #07131a}.ds-node:after{display:block;width:8px;height:8px;margin:4px;border-radius:50%;background:var(--category-color);content:''}.ds-milestone-surface{grid-column:2;grid-row:2;display:flex;align-items:flex-start;gap:8px;min-width:0;padding:10px 12px;border:1px solid transparent;border-radius:12px}.ds-milestone-text{flex:1;min-width:0;overflow-wrap:anywhere}.ds-category{display:block;color:#f5c667;font-size:11px;font-weight:700;line-height:1.5;letter-spacing:.05em;text-transform:uppercase}.ds-milestone-title{display:block;margin:4px 0 0;font-size:15px;font-weight:500;line-height:21.75px}.ds-entity{display:block;margin:4px 0 0;color:#94a3b8;font-size:12.5px;line-height:1.5}.ds-milestone[aria-pressed=true] .ds-milestone-surface{border-color:var(--category-color);background:#0b1c26}.ds-milestone[aria-pressed=true] .ds-milestone-title{color:#fff}.ds-milestone[aria-pressed=true] .ds-node{border-color:var(--category-color);background:var(--category-color);box-shadow:0 0 0 4px color-mix(in srgb,var(--category-color) 25%,transparent),0 0 10px color-mix(in srgb,var(--category-color) 40%,transparent)}.ds-milestone[aria-pressed=true] .ds-node:after{background:#fff}.ds-milestone:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #c9bea6}@media(hover:hover) and (pointer:fine){.ds-milestone-surface{transition:border-color 150ms ease-in-out,background-color 150ms ease-in-out}.ds-milestone[aria-pressed=false]:hover .ds-milestone-surface{border-color:color-mix(in srgb,#1a384b 80%,#7c97a8);background:#0f2430}}@media(prefers-reduced-motion:reduce){.ds-milestone-surface{transition:none}}"
     },
     {
-      "name": "Contenedor de detalle desktop",
+      "name": "Región de detalle desktop",
       "kind": "card",
       "refersTo": "reader-desktop",
-      "description": "Superficie tonal sin sombra y marco interior de lectura con foco. El ejemplo muestra su estado abierto y texto descriptivo.",
-      "html": "<section class=\"ds-reader\" aria-label=\"Detalle de demostración\"><header class=\"ds-reader-header\"><p class=\"ds-reader-category\">Experiencia</p><h3 class=\"ds-reader-title\">Título del Hito</h3><p class=\"ds-reader-entity\">Entidad</p></header><div class=\"ds-reader-frame\"><div class=\"ds-reader-body\" tabindex=\"0\" role=\"region\" aria-label=\"Contenido del Hito de demostración\"><h4 class=\"ds-reader-heading\">Descripción</h4><p class=\"ds-reader-copy\">El contenido curricular se presenta íntegro, con párrafos y bloques independientes.</p></div></div></section>",
-      "css": ".ds-reader{--category-color:var(--work-color,#e0b354);min-width:0;padding:24px;border:1px solid #142d3c;border-radius:16px;background:rgb(10 26 35 / 70%);color:#f1f5f9;font-family:Inter,Arial,sans-serif;line-height:1.5;overflow-wrap:anywhere}.ds-reader-header{margin-bottom:8px;padding-bottom:12px;border-bottom:1px solid rgb(20 45 60 / 60%)}.ds-reader-category{margin:0 0 6px;color:#f5c667;font-size:12px;font-weight:700;line-height:18px;letter-spacing:.05em;text-transform:uppercase}.ds-reader-title{margin:0;color:#fff;font-size:22px;font-weight:600;line-height:1.5;letter-spacing:-.025em}.ds-reader-entity{margin:4px 0 0;color:#cbd5e1;font-size:13.5px;font-weight:500;line-height:1.5}.ds-reader-frame{padding:12px;border-radius:12px}.ds-reader-frame:has(.ds-reader-body:focus-visible){box-shadow:inset 0 0 0 1px #c9bea6}.ds-reader-body{min-width:0;padding-right:8px;overflow-y:auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:transparent transparent;overscroll-behavior:contain}.ds-reader-body:focus-visible{outline:none;scrollbar-color:rgb(148 163 184 / 40%) transparent}.ds-reader-heading{margin:0 0 8px;color:var(--category-color);font-size:13.5px;font-weight:600;line-height:1.6;letter-spacing:.05em;text-transform:uppercase}.ds-reader-copy{max-width:65ch;margin:0;color:#cbd5e1;font-size:14.5px;line-height:1.6}"
+      "description": "Región transparente que sustituye la identidad, con reserva superior para la firma compacta y cabecera dentro del cuerpo desplazable. Estado abierto de demostración.",
+      "html": "<section class=\"ds-reader\" aria-label=\"Detalle de demostración\"><article class=\"ds-reader-content\"><button class=\"ds-reader-close\" type=\"button\">Cerrar<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6L6 18 M6 6l12 12\"/></svg></button><div class=\"ds-reader-frame\"><div class=\"ds-reader-body\" tabindex=\"0\" role=\"region\" aria-label=\"Lectura del Hito de demostración\"><header class=\"ds-reader-header\"><p class=\"ds-reader-category\">Experiencia</p><h3 class=\"ds-reader-title\">Título del Hito</h3><p class=\"ds-reader-entity\">Entidad</p></header><h4 class=\"ds-reader-heading\">Descripción</h4><p class=\"ds-reader-copy\">El contenido curricular se presenta íntegro, con párrafos y bloques independientes.</p></div></div></article></section>",
+      "css": ".ds-reader{--category-color:var(--work-color,#e0b354);min-width:0;max-width:716px;padding:92px 0 0;color:#f1f5f9;font-family:Inter,Arial,sans-serif;line-height:1.5;overflow-wrap:anywhere}.ds-reader-content{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;height:100%}.ds-reader-close{display:inline-flex;align-items:center;justify-self:end;gap:8px;min-height:32px;margin-right:16px;padding:4px 8px;border:1px solid #284b60;border-radius:8px;background:#122938;color:#e2e8f0;font-family:Inter,Arial,sans-serif;font-size:12px;line-height:1.5;cursor:pointer}.ds-reader-close svg{width:16px;height:16px}.ds-reader-close:hover{background:#1b3b50}.ds-reader-close:focus-visible{outline:none;box-shadow:inset 0 0 0 1px #c9bea6}.ds-reader-header{margin-bottom:28px;padding-bottom:24px;border-bottom:1px solid #162e3d}.ds-reader-category{margin:0 0 12px;color:#f5c667;font-size:12px;font-weight:700;line-height:18px;letter-spacing:.05em;text-transform:uppercase}.ds-reader-title{margin:0;color:#f1f5f9;font-size:clamp(28px,2.4vw,34px);font-weight:600;line-height:1.2;letter-spacing:-.025em;text-wrap:pretty}.ds-reader-entity{margin:12px 0 0;color:#cbd5e1;font-size:15px;font-weight:500;line-height:1.5}.ds-reader-frame{display:flex;min-height:0;overflow:hidden;border-radius:8px}.ds-reader-frame:has(.ds-reader-body:focus-visible){box-shadow:inset 0 0 0 1px #c9bea6}.ds-reader-body{flex:1;min-width:0;padding:0 16px 16px 0;overflow-y:auto;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:transparent transparent;overscroll-behavior:contain}.ds-reader-body:focus-visible{outline:none;scrollbar-color:rgb(148 163 184 / 40%) transparent}.ds-reader-heading{margin:0 0 8px;color:var(--category-color);font-size:13.5px;font-weight:600;line-height:1.6;letter-spacing:.05em;text-transform:uppercase}.ds-reader-copy{max-width:65ch;margin:0;color:#cbd5e1;font-size:16.5px;line-height:1.7}"
     }
   ],
   "narrative": {
@@ -139,9 +151,9 @@
       "Contenido íntegro y adaptación al espacio disponible."
     ],
     "rules": [
-      { "name": "Regla del acento con significado", "body": "Las categorías mantienen su color; Todo activo y la navegación son neutros. Leer CV web y los iconos profesionales conservan sus excepciones aceptadas, sin convertirlas en una segunda jerarquía de acciones.", "section": "colors" },
+      { "name": "Regla del acento con significado", "body": "En la mejora interactiva, las categorías mantienen su color; Todo activo y la navegación son neutros. Leer CV web y los iconos profesionales conservan sus excepciones aceptadas, sin convertirlas en una segunda jerarquía de acciones.", "section": "colors" },
       { "name": "Regla de la firma serif", "body": "En la Experiencia interactiva, reservar Newsreader para nombre y monograma; títulos de Hitos, acciones y prosa mantienen Inter. La jerarquía procede de roles observados, no de una escala modular uniforme.", "section": "typography" },
-      { "name": "Regla del foco independiente", "body": "El foco de teclado usa un trazo interior de 1px, sin offset exterior; los filtros activos usan trazo oscuro. El halo de selección nunca sustituye al foco.", "section": "elevation" }
+      { "name": "Regla del foco independiente", "body": "Los controles usan un trazo interior de 1px; los filtros activos usan trazo oscuro. Los encabezados que reciben foco programático tras el despliegue usan el outline observado de 1px con offset de 4px. El halo de selección nunca sustituye al foco.", "section": "elevation" }
     ],
     "dos": [
       "**Do:** conservar el significado de los tres acentos y sus variantes claras de etiqueta.",

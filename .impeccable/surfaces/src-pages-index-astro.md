@@ -7,7 +7,7 @@ related_targets: []
 
 # Experiencia interactiva de `/`
 
-Brief confirmado de la superficie actual en `src/pages/index.astro`, con interacción en `src/lib/timeline.ts` y presentación en `src/styles/interactive-experience.css`.
+Brief de la dirección actual en `src/pages/index.astro`, con interacción en `src/lib/timeline.ts`, movimiento de despliegue en `src/lib/career-deployment.ts` y presentación en `src/styles/interactive-experience.css`. La aplicación probada por el titular en desktop/mobile y sus decisiones más recientes guían la evolución; las medidas documentadas describen una revisión, no congelan la superficie.
 
 ## Propósito, usuarios y resultado
 
@@ -19,10 +19,10 @@ Brief confirmado de la superficie actual en `src/pages/index.astro`, con interac
 ## Estructura y dirección
 
 - Identidad «Archivo editorial»: fondo oscuro, firma serif, UI sans y acentos estables para experiencia, formación y proyectos.
-- Recorrido: **identidad y acciones → Timeline y filtros → detalle del Hito elegido**. La identidad incluye nombre, rol, resumen íntegro, ubicación y enlaces profesionales disponibles.
+- Recorrido con experiencia profesional: **identidad compacta y acciones → mosaico profesional → identidad completa, Timeline y filtros → detalle del Hito elegido**. Sin esa categoría se ofrece directamente la trayectoria disponible. La identidad completa incluye nombre, rol, resumen íntegro, ubicación y enlaces profesionales disponibles.
 - El Timeline unifica las tres categorías: Hitos vigentes primero, después finalización y comienzo descendentes, conservando el orden de origen ante empate.
-- **Desktop, desde 1024 px:** identidad y Timeline entran centrados; seleccionar amplía el marco para incorporar el detalle lateral, conservando las anchuras de ambas regiones.
-- **Mobile y tablet vertical:** identidad y trayectoria forman un documento continuo. Explorar trayectoria enlaza a su encabezado; el detalle se intercala inmediatamente después del Hito seleccionado.
+- **Desktop, desde 1024 px:** después del despliegue, identidad completa a la izquierda y Timeline a la derecha. Seleccionar sustituye la identidad por el detalle; una firma compacta conserva sus acciones y el Timeline mantiene su región.
+- **Mobile y tablet vertical:** el despliegue da paso a identidad completa y trayectoria en el documento continuo. El detalle se intercala inmediatamente después del Hito seleccionado; el regreso al resumen está definido en el contrato de dirección.
 
 ## Interacciones y transiciones
 
@@ -37,6 +37,7 @@ Brief confirmado de la superficie actual en `src/pages/index.astro`, con interac
 
 - **Inicialización:** espera máxima de 2 segundos para mostrar la composición mejorada. Si vence, se muestra el HTML completo y se descarta una mejora tardía; un fallo durante la transformación restaura el contenido original.
 - **Sin JavaScript:** trayectoria completa, detalles y acciones disponibles.
+- **Presentación sin mejora comprobada:** etiquetas, periodos y nodos dorados comunes a las tres categorías; iconos de metadatos con sus acentos. La lectura completa se ha comprobado en 1440 × 900 y 390 × 844 con el fixture ficticio. Una eventual unificación cromática con la mejora queda por decidir; no se ha aplicado una corrección visual automática.
 - **Sin Hitos:** identidad y acciones, sin Timeline vacío. Las categorías ausentes no ofrecen filtro; con un único Hito visible desaparece la línea conectora.
 - **Contenido parcial o extenso:** bloques independientes de descripción, contribuciones o contenidos, Habilidades asociadas y metadatos disponibles. Se omiten los vacíos y se conserva el texto íntegro, con wrapping.
 - **Overflow:** desktop permite scroll por región cuando hace falta; mobile utiliza el scroll natural del documento.
@@ -60,7 +61,9 @@ Contexto reutilizado y contrastado con la implementación:
 - `docs/specifications/integracion-ui-experiencia-interactiva.md`: comportamiento y presentación de la Experiencia interactiva.
 - `docs/adr/0005-usar-scroll-vertical-en-mobile.md`: decisión de scroll vertical en mobile.
 
-## Direction contract — F12 · Mosaico de experiencia profesional → Timeline
+## Direction contract — Mosaico de experiencia profesional → Timeline
+
+Procedencia: F12 es el identificador de la familia 12 de prototipos; F11 identifica el relevo editorial desktop anterior. Estos códigos sirven para seguir la investigación. Para describir la aplicación se utilizan portada con mosaico, despliegue de trayectoria y detalle que sustituye la identidad.
 
 - **THESIS:** «Del mosaico al archivo». Seguir una ficha desde la portada hasta su propia fila del Timeline sin abrir un Hito. Integración de la variante B · Resumen al terminar aprobada por el titular sobre el relevo editorial existente.
 - **OWN-WORLD:** tinta oscura, firma Newsreader, UI Inter y oro mate para experiencia. Las fichas tienen igual tamaño, con altura común determinada por su contenido; la duración se comunica mediante fechas. Mosaico y Timeline derivan de los mismos Hitos ordenados. En el mosaico se muestran el cliente completo —o la empresa completa si no hay cliente— y el proyecto íntegro debajo cuando existe; el empleador queda en el Timeline cuando ya hay cliente. El título luminoso y el proyecto secundario establecen la jerarquía; el nodo conserva la apariencia del Timeline sin selección.

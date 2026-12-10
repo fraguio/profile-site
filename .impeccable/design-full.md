@@ -14,12 +14,20 @@ colors:
   action-secondary: "rgb(12 31 43 / 60%)"
   control: "#0c1f2a"
   selected: "#0b1c26"
-  reader: "rgb(10 26 35 / 70%)"
   skill: "#0f2430"
   action-hover: "#122938"
   action-active: "#183547"
   border: "#162e3d"
   control-border: "#1a384b"
+  filter-border-hover: "#224962"
+  action-border-hover: "#22445a"
+  close-border: "#284b60"
+  project-node-border: "#6366f1"
+  icon-linkedin: "#67e8f9"
+  icon-web: "#fde047"
+  icon-action: "#758f9f"
+  text-heading: "#f8f6ef"
+  divider-mobile: "#3b4541"
   text: "#f1f5f9"
   text-body: "#cbd5e1"
   text-label: "#e2e8f0"
@@ -32,17 +40,17 @@ typography:
   display: { fontFamily: "Newsreader, Georgia, serif", fontSize: "2.5rem", fontWeight: 400, lineHeight: 1.25, letterSpacing: "-0.025em" }
   headline: { fontFamily: "Inter, Arial, sans-serif", fontWeight: 600, lineHeight: 1, letterSpacing: "-0.035em" }
   title: { fontFamily: "Inter, Arial, sans-serif", fontSize: "15.5px", fontWeight: 500, lineHeight: 1.375, letterSpacing: "0em" }
-  title-detail: { fontFamily: "Inter, Arial, sans-serif", fontSize: "22px", fontWeight: 600, lineHeight: 1.5, letterSpacing: "-0.025em" }
+  title-detail: { fontFamily: "Inter, Arial, sans-serif", fontSize: "clamp(28px, 2.4vw, 34px)", fontWeight: 600, lineHeight: 1.2, letterSpacing: "-0.025em" }
   body: { fontFamily: "Inter, Arial, sans-serif", fontSize: "14.5px", fontWeight: 400, lineHeight: 1.6 }
   label: { fontFamily: "Inter, Arial, sans-serif", fontSize: "12.5px", fontWeight: 500, lineHeight: 1.5 }
   category: { fontFamily: "Inter, Arial, sans-serif", fontSize: "11px", fontWeight: 700, lineHeight: 1.5, letterSpacing: "0.05em" }
   read-body: { fontFamily: "Arial, Helvetica, sans-serif", lineHeight: 1.5 }
 rounded:
+  link: "0.125rem"
   skill: "4px"
   filter: "6px"
   control: "8px"
   action: "12px"
-  reader: "16px"
   frame: "22px"
 spacing:
   "4": "4px"
@@ -70,7 +78,8 @@ components:
   navigation-link: { textColor: "{colors.text-navigation}", rounded: "{rounded.control}", padding: "0.5rem 0.75rem" }
   milestone: { textColor: "{colors.text}", rounded: "{rounded.action}", padding: "12px" }
   milestone-selected: { backgroundColor: "{colors.selected}", textColor: "{colors.text-selected}" }
-  reader-desktop: { backgroundColor: "{colors.reader}", rounded: "{rounded.reader}", padding: "24px" }
+  reader-desktop: { padding: "92px 0 0" }
+  reader-frame: { rounded: "{rounded.control}" }
 ---
 
 # Sistema de diseño: perfil público profesional
@@ -94,7 +103,9 @@ La Experiencia interactiva combina tinta azul nocturna, controles compactos y ca
 
 Extraído de `src/styles/interactive-experience.css`, `src/pages/index.astro`, `src/pages/read/index.astro`, `src/components/ProfileIcon.astro` y `src/lib/timeline.ts`. Los nombres descriptivos se confirmaron con el titular. El frontmatter recoge valores reutilizados de la implementación; sus nombres son un vocabulario documental, no nuevas custom properties de la aplicación.
 
-La [especificación de integración](../docs/specifications/integracion-ui-experiencia-interactiva.md) gobierna el comportamiento y las decisiones aceptadas; [PRODUCT.md](../PRODUCT.md) y [CONTEXT.md](../CONTEXT.md) gobiernan producto y terminología. La captura `docs/design/profile-site-v1-reference.png` es histórica y difiere de la implementación vigente. Las rutas de código y recursos se expresan desde la raíz del repositorio. Para ampliar el sistema, contrastar código y render actuales. Actualizar el [mapa de consulta](../DESIGN.md), este documento y `.impeccable/design.json` juntos cuando cambie el sistema.
+La aplicación actual en desktop/mobile y las decisiones más recientes del titular son la referencia vigente de presentación. La [especificación de integración](../docs/specifications/integracion-ui-experiencia-interactiva.md) conserva los contratos de la integración y el [brief](surfaces/src-pages-index-astro.md), la dirección visual posterior; [PRODUCT.md](../PRODUCT.md) y [CONTEXT.md](../CONTEXT.md) gobiernan producto y terminología. P11 identifica iteraciones históricas con Google Stitch; F12, una familia de prototipos del mosaico y su transición al Timeline. Esos códigos explican procedencia, no son vocabulario obligatorio ni restricciones permanentes. La captura `docs/design/profile-site-v1-reference.png` es histórica.
+
+Las rutas de código se expresan desde la raíz del repositorio. Esta revisión recoge el estado `7a67781` comprobado el 2026-12-10; medidas y muestras son una fotografía, no una exigencia de sincronización diaria. Actualizar el [mapa](../DESIGN.md), este documento y `.impeccable/design.json` al consolidar decisiones, cerrar un incremento o corregir una instrucción que esté induciendo trabajo equivocado. La [investigación de coherencia](../docs/design/revision-coherencia-visual.md) conserva evidencia y pendientes sin convertir cada aviso en un defecto.
 
 ## Colors
 
@@ -115,14 +126,18 @@ Tinta azul nocturna y neutros fríos sostienen una paleta de acentos legibles y 
 ### Neutral
 
 - **Tinta azul nocturna** (`surface`) sobre un lienzo más profundo (`canvas`): estructura de la Experiencia interactiva.
-- **Capas azuladas** (`action-primary`, `action-secondary`, `control`, `selected`, `reader`, `skill`): distinguen acciones, selección y lectura. Las transparencias se componen sobre tinta, sin desenfoque de fondo.
+- **Capas azuladas** (`action-primary`, `action-secondary`, `control`, `selected`, `skill`): distinguen acciones y selección. Las transparencias se componen sobre tinta, sin desenfoque de fondo. El lector desktop actual comparte el fondo de la región de identidad.
 - **Estados de acción** (`action-hover`, `action-active`): elevan ligeramente el tono al interactuar.
 - **Bordes azul pizarra** (`border`, `control-border`): delimitación suave de marco, acciones, filtros y Habilidades asociadas.
-- **Texto frío** (`text`, `text-body`, `text-label`, `text-muted`, `text-navigation`): identidad y títulos, prosa, etiquetas, información secundaria y navegación, respectivamente. `text-selected` refuerza el título seleccionado y el del detalle desktop.
+- **Variantes de borde** (`filter-border-hover`, `action-border-hover`, `close-border`): hover de filtros y acciones, y borde de Cerrar. `project-node-border` corresponde al nodo de Proyectos sin seleccionar.
+- **Texto frío** (`text`, `text-body`, `text-label`, `text-muted`, `text-navigation`): identidad y títulos, prosa, etiquetas, información secundaria y navegación, respectivamente. `text-selected` refuerza el título del Hito seleccionado; el título del lector actual utiliza `text`.
 - **Champán de foco** (`focus`): indicador interior de teclado. `surface` lo sustituye sobre filtros activos claros.
 - **Tinta documental** (`read-text`): texto del CV web; el lienzo blanco y los enlaces de pantalla conservan los valores del navegador, sin tokens de tema propios.
+- **Iconos profesionales y de acción** (`icon-linkedin`, `icon-web`, `icon-action`): acentos de LinkedIn y sitio web, y tono secundario de descarga y contacto. `text-heading` y `divider-mobile` recogen el encabezado Trayectoria y el separador mobile observados.
 
-**Regla del acento con significado.** Las categorías mantienen su color; Todo activo y la navegación son neutros. Leer CV web y los iconos profesionales conservan sus excepciones aceptadas, sin convertirlas en una segunda jerarquía de acciones.
+**Regla del acento con significado.** En la mejora interactiva, las categorías mantienen su color; Todo activo y la navegación son neutros. Leer CV web y los iconos profesionales conservan sus excepciones aceptadas, sin convertirlas en una segunda jerarquía de acciones.
+
+La presentación sin mejora interactiva conserva hoy etiquetas, periodos y nodos dorados comunes a las tres categorías, con superficies y neutros heredados. Se ha comprobado su lectura íntegra en desktop y mobile; los iconos de metadatos conservan sus acentos por categoría. Unificar esa variante con la mejora es una decisión posterior, no una corrección automática derivada del detector.
 
 Las rampas del sidecar son muestras sintetizadas para el panel de diseño, no colores adicionales autorizados para la UI.
 
@@ -130,10 +145,10 @@ Las rampas del sidecar son muestras sintetizadas para el panel de diseño, no co
 
 Newsreader con fallback Georgia firma el nombre y el monograma. Inter con fallback Arial organiza el resto de la Experiencia interactiva. Ambas se autoalojan en WOFF2 con `font-display: swap`: Newsreader normal 400 e Inter normal 400, 500, 600 y 700; `font-synthesis: none` evita estilos sintéticos. El CV web usa la familia de `read-body`.
 
-- **Display:** `display` para el nombre; baja a 2.25rem en mobile/tablet vertical y a 36px entre 1024 y 1279px. El monograma usa 20px, peso 400 y tracking de 0.05em.
-- **Headline:** `headline` para Trayectoria, con tamaño fluido `clamp(2.1rem, 3.5vw, 3.6rem)`. Su encabezado queda visualmente oculto en desktop con mejora interactiva.
-- **Title:** `title` para el Hito seleccionable; Proyectos usa peso 600. `title-detail` identifica el detalle desktop.
-- **Body:** `body` para resumen y prosa del detalle; el contenido conserva su longitud y wrapping. El rol profesional usa 1.125rem, peso 400 y altura de línea de 28px. La prosa de los Hitos tiene un límite de 65ch.
+- **Display:** `display` describe la base del nombre. La portada usa `clamp(32px, 3.8vw, 44px)` con altura de línea de 1.15; después del despliegue, desktop usa 48px y 1.12, y mobile 2.25rem. La firma de navegación del detalle usa 24px y 1.25; el monograma anterior permanece oculto en esa composición.
+- **Headline:** `headline` para Trayectoria; la base sin mejora usa `clamp(2.1rem, 3.5vw, 3.6rem)`. Desktop mejorado muestra el encabezado a 18px con altura de línea de 28px.
+- **Title:** `title` describe la base del Hito seleccionable; desktop mejorado usa 15px y 21.75px de altura de línea. Proyectos usa peso 600. `title-detail` identifica el detalle desktop.
+- **Body:** `body` para la prosa base; desktop mejorado usa 17px y 1.7 en el resumen y 16.5px y 1.7 en el detalle. El rol profesional de la portada usa 18px, peso 500 y altura de línea de 24px; su base completa conserva 1.125rem y 28px. La prosa mantiene contenido íntegro y el límite de 65ch donde está aplicado.
 - **Label:** `label` para filtros; las Habilidades asociadas conservan su altura de línea específica de 20px. `category` usa mayúsculas; en la cabecera del detalle crece a 12px con altura de línea de 18px. Los encabezados de bloques usan 13.5px, peso 600, altura de línea de 1.6 y tracking de 0.05em.
 - **Documento:** `read-body` mantiene la jerarquía de encabezados del navegador. Impresión usa Liberation Sans con fallbacks Arial y Helvetica, tamaño 10pt y altura de línea de 1.35.
 
@@ -141,12 +156,13 @@ Newsreader con fallback Georgia firma el nombre y el monograma. Inter con fallba
 
 ## Layout
 
-El ritmo combina los espacios del frontmatter con ajustes locales observados, como los gaps de 10px de las acciones y el padding horizontal desktop de 28px. No existe una rejilla universal de múltiplos obligatorios.
+El ritmo combina los espacios del frontmatter con ajustes locales. No existe una rejilla universal de múltiplos obligatorios. Las medidas siguientes describen la revisión observada.
 
-- **Desktop, desde 1024px:** lienzo con padding de 16px y marco de hasta 90rem. Con mejora interactiva, el marco ocupa la altura disponible dentro de `100dvh`. La distribución principal usa proporción 3:9; Timeline y detalle subdividen la región derecha en `minmax(0, 5fr) minmax(20rem, 4fr)`, con gap de 24px. La identidad admite hasta 20rem; las acciones, hasta 16.875rem. El interior usa padding de 20px 28px.
-- **Marco adaptable:** comienza centrado con identidad y Timeline, sin selección. Abrir el detalle amplía el marco preservando las anchuras de esas regiones. Identidad, Timeline y cuerpo del detalle permiten scroll independiente cuando lo necesitan; la cabecera del detalle queda fuera de su cuerpo desplazable.
-- **Por debajo de 1024px:** padding exterior de 8px, contenido en una columna y padding interior de 1.5rem; el documento tiene un ancho mínimo de 20rem. La identidad y el Timeline son regiones consecutivas del documento. La navegación superior oculta sus enlaces; las acciones permanecen en la identidad. El detalle se intercala tras el Hito seleccionado, a toda la anchura disponible, con scroll normal del documento.
-- **Hasta 30rem:** padding interior de 1.25rem. Los filtros y las Habilidades asociadas hacen wrapping con gap de 8px.
+- **Portada:** con experiencia profesional, identidad compacta y acciones neutras preceden al mosaico. En desktop el marco tiene hasta 64rem de ancho y 48rem de alto; el mosaico usa hasta cuatro fichas por fila. Mobile presenta hasta dos. Es un único control para desplegar la trayectoria, no una colección de Hitos seleccionables.
+- **Desktop desplegado, desde 1024px:** marco de hasta 90rem dentro de `100dvh`; interior de hasta 80rem, padding de 32px y columnas `minmax(0, 1fr) clamp(280px, 24vw, 320px)` con gap de 40px. Hasta 1151px, gap y padding horizontal pasan a 24px. Identidad y detalle comparten la región izquierda, de hasta 716px; el Timeline permanece a la derecha.
+- **Detalle desktop:** sustituye la identidad. Una firma compacta con acciones ocupa la franja superior; el lector reserva 92px arriba. Cerrar queda fuera del cuerpo desplazable, mientras la cabecera del Hito y la prosa se desplazan juntas dentro de un marco de 8px, sin padding propio. La sustitución no reinicia el Timeline.
+- **Por debajo de 1024px:** portada y mosaico preceden al despliegue. Después, identidad y Timeline forman una columna con scroll del documento; el detalle se intercala tras el Hito. El despliegue puede encuadrar Trayectoria y regresar al resumen según el brief; esa coreografía es distinta de seleccionar un Hito. El documento tiene un ancho mínimo de 20rem.
+- **Hasta 30rem, fuera de la portada:** padding interior de 1.25rem. Los filtros y las Habilidades asociadas hacen wrapping con gap de 8px.
 - **Sin mejora interactiva:** el contenido completo permanece en el flujo. En desktop la identidad es sticky y los Hitos son bloques de lectura con detalle visible; no aplicarles las restricciones de altura del marco mejorado.
 - **CV web:** columna centrada con `max-width: 72rem` y padding de 2rem; secciones separadas por 2.5rem y artículos por 1.5rem. Impresión A4 con margen de 2cm, sin padding del contenedor ni acciones; se intenta evitar el corte de cada artículo entre páginas.
 
@@ -157,15 +173,15 @@ El ritmo combina los espacios del frontmatter con ajustes locales observados, co
 - **Marco:** sombra amplia y tenue que lo separa del lienzo exterior.
 - **Filtro activo:** sombra mínima bajo el fondo de categoría.
 - **Hito sin mejora interactiva:** sombra ambiental propia del bloque de lectura; el Hito seleccionable mejorado elimina esa sombra.
-- **Selección:** anillo y halo local del nodo, acompañados de borde, fondo y chevron en la superficie del Hito.
+- **Selección:** anillo y halo local del nodo, acompañados de borde y fondo en la superficie del Hito; mobile conserva también el chevron.
 
-**Regla del foco independiente.** El foco de teclado usa un trazo interior de 1px, sin offset exterior; los filtros activos usan trazo oscuro. El halo de selección nunca sustituye al foco.
+**Regla del foco independiente.** Los controles usan un trazo interior de 1px; los filtros activos usan trazo oscuro. Los encabezados que reciben foco programático tras el despliegue usan el outline observado de 1px con offset de 4px. El halo de selección nunca sustituye al foco.
 
 ## Shapes
 
-Esquinas suavizadas según la escala `rounded`: Habilidades asociadas compactas, filtros ligeramente curvos, controles pequeños, acciones y superficies de Hitos más abiertas, detalle y marco progresivamente más amplios. Los bordes son de 1px; la superficie de un Hito reserva su borde aun sin selección para evitar saltos.
+Esquinas suavizadas según la escala `rounded`: enlaces profesionales con radio mínimo, Habilidades asociadas compactas, filtros ligeramente curvos, controles pequeños y acciones y superficies de Hitos más abiertas. El marco interior de lectura usa 8px; la región exterior del lector desktop no tiene radio ni borde propios. Los bordes son de 1px; la superficie de un Hito reserva su borde aun sin selección para evitar saltos.
 
-Los nodos circulares miden 20px con borde de 2px y centro de 8px. En el Timeline mejorado, una línea de 1.5px conecta los centros reales de los nodos visibles y desaparece con un único Hito. Las listas del detalle usan puntos de 8px. Los iconos son SVG inline con `viewBox="0 0 24 24"`, extremos y uniones redondeados: trazo habitual de 1.8, chevron de 2.2 y marcas GitHub/LinkedIn rellenas. Se muestran normalmente a 16px; el enlace de proyecto usa 14px.
+Los nodos de la mejora interactiva miden 20px con borde de 2px y centro de 8px. Una línea de 1.5px conecta los centros reales de los nodos visibles y desaparece con un único Hito. Las listas del detalle usan puntos de 8px. Los iconos son SVG inline con `viewBox="0 0 24 24"`, extremos y uniones redondeados: trazo habitual de 1.8, chevron de 2.2 y marcas GitHub/LinkedIn rellenas. Se muestran normalmente a 16px; el enlace de proyecto usa 14px.
 
 ## Components
 
@@ -173,7 +189,9 @@ Los nodos circulares miden 20px con borde de 2px y centro de 8px. En el Timeline
 
 Precisos y discretos. Leer CV web usa `button-primary`, con texto y borde dorados; Descargar CV PDF y Contactar usan `button-secondary`. Altura mínima de 2.5rem, gap de 0.625rem, texto de 0.8125rem; la primaria usa peso 600 y altura de línea de 16px, las secundarias peso 400 y altura de línea de 1.5. Hover modifica fondo y borde; active añade trazo interior de 2px en tono secundario. Los estados son inmediatos.
 
-Cerrar usa `button-close`, altura mínima de 28px y texto de 12px con SVG. Su hover aclara el fondo a `#1b3b50`. En desktop ocupa la esquina superior del detalle; en mobile tiene su propio espacio antes de los metadatos.
+Esas variantes describen la identidad completa y la presentación sin mejora. La portada mejorada muestra las tres acciones como enlaces secundarios sin borde ni fondo, texto de 13px y altura mínima de 44px; hasta 480px coloca los iconos encima de sus textos. Sus variantes de estado y el mosaico se consultan en el brief.
+
+Cerrar usa `button-close`, borde `close-border`, altura mínima de 28px y texto de 12px con SVG. En desktop su altura mínima pasa a 32px y ocupa una fila propia encima del marco de lectura; en mobile tiene su propio espacio antes de los metadatos. Su hover conserva el tono más claro observado (`#1b3b50`).
 
 ### Filtros y Habilidades asociadas
 
@@ -183,15 +201,15 @@ Las Habilidades asociadas usan `skill-tag`, borde de control y texto compacto; s
 
 ### Navegación
 
-La franja superior mantiene monograma, separador y nombre; los enlaces usan `navigation-link`, texto de 0.875rem, peso 500 y altura de línea de 20px. Hover aclara el texto. Los enlaces profesionales conservan sus SVG y acentos aceptados; active los subraya. El foco usa el trazo interior común.
+La franja superior aparece en desktop mientras el detalle sustituye la identidad: firma serif y acciones neutras, sin monograma ni separador. `navigation-link` describe la base; esa franja usa texto de 12.5px y padding horizontal de 8px. Hover aclara el texto. Los enlaces profesionales conservan sus SVG y acentos; active los subraya y el foco usa el trazo interior común.
 
 ### Hito y detalle
 
-El Hito seleccionable combina periodo, nodo y superficie. Desktop usa columnas de 110px, 24px y el espacio restante, con gaps de 12px; mobile coloca la fecha encima y usa dos columnas. El control exterior tiene padding de 6px; `milestone` describe su superficie interior. Selección añade borde de categoría, fondo `selected`, chevron y halo del nodo sin alterar dimensiones. Hover del no seleccionado añade borde y un fondo azulado translúcido.
+El Hito seleccionable combina periodo, nodo y superficie. La base mobile coloca la fecha encima y usa dos columnas. Desktop mejorado usa columnas de 24px y el espacio restante, con gaps de 4px y 8px, fecha encima y padding exterior de 6px 4px. La superficie interior conserva radio de 12px y padding vertical de 10px en desktop, 12px en mobile. El nodo se alinea con la primera línea del título. Selección añade borde de categoría, fondo `selected` y halo local sin alterar dimensiones; desktop mantiene oculto el chevron.
 
-Como máximo hay un detalle abierto. `reader-desktop` delimita su superficie; el cuerpo tiene un marco interior de 12px, gutter estable y foco propio. En mobile el detalle continúa el documento sin replicar la cabecera visual completa. Cerrar o Escape retiran el detalle; volver a activar el Hito seleccionado mantiene su lectura.
+Como máximo hay un detalle abierto. `reader-desktop` describe la región y `reader-frame`, el marco interior; el cuerpo tiene gutter estable y foco propio. En mobile el detalle continúa el documento sin replicar la cabecera visual completa. Cerrar o Escape retiran el detalle; volver a activar el Hito seleccionado mantiene su lectura.
 
-La apertura/cierre desktop coordina el ancho del marco y la entrada lateral del detalle durante 550ms con `cubic-bezier(.22, .8, .24, 1)`; la opacidad usa 350ms. No hay loop ni animación de altura mobile. `prefers-reduced-motion: reduce` elimina las transiciones. Barras y degradados aparecen solo ante overflow real; en interacción sin hover, las barras regresan al reposo tras 700ms sin scroll.
+La anterior entrada lateral del lector de 550ms y su opacidad de 350ms ya no describen esta implementación. El movimiento actual está en `src/lib/career-deployment.ts`: traslado del mosaico al Timeline, con 2520ms observados y curvas de salida y llegada diferenciadas; el brief mantiene pendiente la evaluación de su duración final. El regreso al resumen de una columna espera 180ms y puede cancelarse por intervención del visitante. El hover compartido del mosaico y del Hito usa 150ms y `ease-in-out`, solo con hover y puntero fino. Movimiento reducido omite el viaje y elimina esas transiciones. No hay loop. Barras y degradados aparecen solo ante overflow real; con entrada sin hover, las barras regresan al reposo tras 700ms sin scroll. El sidecar identifica estos valores como observados cuando procede.
 
 ### CV web y CV PDF
 
